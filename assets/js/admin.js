@@ -176,7 +176,7 @@
       `<div id="homeWaiting">${homeWaiting()}</div><div class="facts"><div><b>${shown.length}</b><span>تدريباً على الموقع</span></div><div><b>${shown.filter((t) => stateOf(t) === "open").length}</b><span>التسجيل مفتوح</span></div><div><b>${S.testimonials.length}</b><span>آراء متدربين</span></div></div>
       <section class="panel"><h2>روابط للمشاركة</h2><p class="hint">انسخي الرابط وأرسليه، أو ضعيه في البايو على إنستغرام.</p>
         ${link("الموقع", BASE)}${link("صفحة التسجيل", BASE + "register/")}${link("حجز استشارة", BASE + "register/?type=consult")}</section>
-      <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب. يكتب المتدرب رأيه ويختار عدد النجوم، فيصلك على واتساب. لا يظهر أي رأي على الموقع قبل موافقتك.</p>${reviewLink()}</section>
+      <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب. يكتب المتدرب رأيه ويختار عدد النجوم، فيصلك على واتساب. انسخي الرسالة والصقيها في «الآراء والأرقام والصور» لتقرري إن كان سيظهر على الموقع.</p>${reviewLink()}</section>
       <section class="panel"><h2>تحتاجين مساعدة؟</h2><p class="hint">الدليل يشرح كل مهمة خطوة بخطوة: تغيير سعر، فتح التسجيل، إضافة تدريب أو رأي أو صورة.</p><button class="btn" type="button" data-go="guide">فتح دليل الاستخدام</button></section>`;
   };
 
@@ -251,7 +251,7 @@
     group("نصوص أخرى", `<div class="grid">${field("الجملة الكبيرة تحت الشريط المتحرك", "texts.manifesto", { type: "area", wide: true })}${field("عنوان قسم التواصل", "texts.contactTitle", { wide: true })}${field("الجملة تحته", "texts.contactLead", { wide: true })}</div>`);
 
   /* ---------- reviews waiting for a decision ----------
-     Opening the link in a trainee's message puts the review here, on this device only. Accepting adds it to the
+     Zein pastes the WhatsApp message and the review waits here, on this device only. Adding it puts it in the
      content; it leaves the waiting list once it is published, so «تجاهل التعديلات» brings it back. */
   const Q = window.ZJ_REVIEW, INBOX = "zjInbox";
   let INB = store.get(INBOX); if (!Array.isArray(INB)) INB = [];
@@ -266,37 +266,37 @@
     return got;
   }
   function tellReceived(got) {
-    if (!got) say("لم نستطع قراءة الرأي لأن الرابط ناقص. انسخي رسالة واتساب كاملة والصقيها في «لم يفتح الرابط؟».", "bad");
-    else if (got.some((r) => !accepted(r.id))) say("وصل الرأي. اقرئيه، ثم اختاري «موافقة» أو «رفض».", "ok");
-    else say("وافقتِ على هذا الرأي من قبل، وهو في «الآراء المختارة للموقع».", "ok");
+    if (!got) say("لم نجد رأياً في النص. انسخي رسالة واتساب كاملة، من «رأي متدرب» إلى آخرها.", "bad");
+    else if (got.some((r) => !accepted(r.id))) say("وصل الرأي. اختاري الآن: «إضافة إلى الموقع» أو «رفض».", "ok");
+    else say("هذا الرأي مضاف من قبل، وهو في «الآراء المضافة إلى الموقع».", "ok");
   }
-  const trName = (r) => (S.trainings.find((t) => t.id === r.tid) || {}).ar || r.training;      // Arabic, even when it was sent from the English page
-  const waitRow = (r) => `<div class="item rev"><p><b><bdi>${esc(r.name)}</bdi></b> <span class="rev__s" role="img" aria-label="${r.rating} من 5">${"★".repeat(r.rating)}<i>${"★".repeat(5 - r.rating)}</i></span><small>${esc(trName(r))}${r.at ? `، <bdi>${esc(r.at)}</bdi>` : ""}</small></p><p dir="auto">${esc(r.text)}</p>
+  const trOf = (r) => { const n = r.training.toLowerCase(); return S.trainings.find((t) => [t.ar, t.en].some((x) => String(x || "").trim().toLowerCase() === n)); };
+  const trName = (r) => (trOf(r) || {}).ar || r.training;      // Arabic, even when it was sent from the English page
+  const waitRow = (r) => `<div class="item rev"><p><b><bdi>${esc(r.name)}</bdi></b> <span class="rev__s" role="img" aria-label="${r.rating} من 5">${"★".repeat(r.rating)}<i>${"★".repeat(5 - r.rating)}</i></span><small>${esc(trName(r))}</small></p><p dir="auto">${esc(r.text)}</p>
       ${r.agreed ? "" : `<p class="rev__no">لم يوافق صاحب الرأي على نشره مع اسمه. اطلبي موافقته قبل أن تنشريه.</p>`}
-      <div class="actions"><button class="btn btn--main" type="button" data-accept="${esc(r.id)}">موافقة</button><button class="btn btn--danger" type="button" data-refuse="${esc(r.id)}">رفض</button></div></div>`;
-  const waitList = () => waiting().map(waitRow).join("") || `<p class="hint">لا توجد آراء تنتظر الآن.</p>`;
-  const waitPanel = () => `<section class="panel"><h2>آراء تنتظر قرارك</h2><p class="hint">عندما يصلك رأي على واتساب، اضغطي الرابط في آخر الرسالة فيظهر هنا. لا يراه أحد على الموقع إلا إذا وافقتِ عليه ثم نشرتِ التعديلات.</p>
-      <div id="waitList">${waitList()}</div>
-      <details class="paste"><summary>لم يفتح الرابط؟ الصقي الرسالة هنا</summary><label class="f">رسالة واتساب كاملة، ويمكنك لصق أكثر من رسالة<textarea id="pasteBox" rows="4" dir="auto"></textarea></label><div class="actions"><button class="btn" type="button" id="pasteReview">إضافة إلى الآراء المنتظرة</button></div></details></section>`;
+      <div class="actions"><button class="btn btn--main" type="button" data-accept="${esc(r.id)}">إضافة إلى الموقع</button><button class="btn btn--danger" type="button" data-refuse="${esc(r.id)}">رفض</button></div></div>`;
+  const waitList = () => waiting().map(waitRow).join("");
+  const waitPanel = () => `<section class="panel"><h2>رأي جديد من واتساب</h2><p class="hint">انسخي رسالة الرأي من واتساب والصقيها هنا. يظهر الرأي تحتها، ثم تختارين: يُضاف إلى الموقع أو لا.</p>
+      <label class="f">رسالة واتساب<textarea id="pasteBox" rows="4" dir="rtl" placeholder="رأي متدرب..."></textarea></label>
+      <div class="actions"><button class="btn btn--main" type="button" id="pasteReview">عرض الرأي</button></div>
+      <div id="waitList">${waitList()}</div></section>`;
   const homeWaiting = () => { const n = waiting().length; return n ? `<section class="panel panel--new"><h2>${count(n)} قرارك</h2><p class="hint">اقرئي الرأي، ثم اختاري إن كان سيظهر على الموقع.</p><button class="btn btn--main" type="button" data-go="proof">مراجعة الآراء</button></section>` : ""; };
   function decide(id, yes) {
     const r = INB.find((x) => x.id === id); if (!r) return;
     if (!yes) {
-      if (!confirm(`رفض رأي «${r.name}»؟ لن يظهر على الموقع. تبقى رسالته في واتساب، ويمكنك إعادته بفتح رابطها.`)) return;
+      if (!confirm(`رفض رأي «${r.name}»؟ لن يظهر على الموقع. تبقى رسالته في واتساب، ويمكنك لصقها مرة أخرى.`)) return;
       keepInbox(INB.filter((x) => x.id !== id)); render(true); toast("رُفض الرأي"); return;
     }
     if (!r.agreed && !confirm(`لم يوافق «${r.name}» على نشر رأيه مع اسمه عند الإرسال. هل أخذتِ موافقته بعد ذلك؟`)) return;
-    S.testimonials.unshift({ id: r.id, name: r.name, training: trName(r), ...(S.trainings.some((t) => t.id === r.tid) ? { tid: r.tid } : {}), rating: r.rating, text: r.text });
-    touched(); render(true); toast("تمت الموافقة. اضغطي «نشر التعديلات» ليظهر على الموقع");
+    const alone = !isDirty(), t = trOf(r);
+    S.testimonials.unshift({ id: r.id, name: r.name, training: trName(r), ...(t ? { tid: t.id } : {}), rating: r.rating, text: r.text });
+    touched(); render(true);
+    /* with no other unpublished edits the review goes to the site at once */
+    if (alone && TOKEN) publish(); else say(alone ? "أُضيف الرأي على هذا الجهاز. اضغطي «نشر التعديلات» ليظهر على الموقع." : "أُضيف الرأي. لديكِ تعديلات أخرى لم تُنشر، فراجعيها ثم اضغطي «نشر التعديلات» ليظهر الجميع على الموقع.");
   }
   const settleInbox = (site) => keepInbox(INB.filter((r) => !accepted(r.id, site)));
-  /* a review link opens this page as admin.html#review=… */
-  function fromLink() {
-    if (!/[#&]review=/.test(location.hash)) return false;
-    arrived = { got: receive(location.hash) }; history.replaceState(null, "", "#proof"); return true;
-  }
-  let arrived = null; fromLink();
-  addEventListener("hashchange", () => { if (!fromLink() || document.body.classList.contains("is-locked")) return; if ($("#drawer").open) $("#drawer").close(); go("proof"); tellReceived(arrived.got); arrived = null; });
+  /* pasting a full message is enough; the button is for text that was typed or dropped */
+  document.addEventListener("paste", (e) => { if (e.target.id === "pasteBox") setTimeout(() => { const el = $("#pasteBox"), g = el && receive(el.value); if (g) { render(true); tellReceived(g); } }); });
   addEventListener("storage", (e) => {
     if (e.key !== INBOX) return; INB = store.get(INBOX) || [];
     if ($("#waitList")) $("#waitList").innerHTML = waitList(); if ($("#homeWaiting")) $("#homeWaiting").innerHTML = homeWaiting(); sideMenu();
@@ -304,12 +304,12 @@
 
   V.proof = () => head("الآراء والأرقام والصور", "ما تتركينه فارغاً لا يظهر على الموقع.") + waitPanel() + proofPage();
   const proofPage = () => `
-    <section class="panel"><h2>الآراء المختارة للموقع</h2><p class="hint">تظهر في قسم «آراء المتدربين» بعد نشر التعديلات. احذفي أي رأي لا تريدينه.${S.testimonials.length ? "" : " لا توجد آراء مختارة بعد، لذلك القسم مخفي عن الموقع."}</p>
+    <section class="panel"><h2>الآراء المضافة إلى الموقع</h2><p class="hint">${S.testimonials.length ? "تظهر في تبويب «الآراء». لإزالة رأي اضغطي «حذف الرأي»، ثم «نشر التعديلات»." : "لا توجد آراء بعد. يظهر في تبويب «الآراء» دعوة للمتدربين ليشاركوا رأيهم."}</p>
       ${S.testimonials.map((t, i) => `<div class="item"><div class="grid">${field("الاسم", `testimonials.${i}.name`)}${field("التدريب", `testimonials.${i}.training`)}
         ${field("الرأي", `testimonials.${i}.text`, { type: "area", wide: true })}
         <label class="f">التقييم<select data-rate="${i}">${[["", "بدون"], [5, "5 نجوم"], [4, "4 نجوم"], [3, "3 نجوم"], [2, "نجمتان"], [1, "نجمة"]].map(([k, l]) => `<option value="${k}" ${String(t.rating ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <button class="btn btn--danger" type="button" data-del="tst" data-i="${i}">حذف الرأي</button></div>`).join("")}
-      <div class="actions"><button class="btn btn--main" type="button" data-add="tst">إضافة رأي يدوياً</button></div></section>
+      <div class="actions"><button class="btn btn--main" type="button" data-add="tst">كتابة رأي يدوياً</button></div></section>
     <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب.</p>${reviewLink()}</section>
     <section class="panel"><h2>خبرتك بالأرقام</h2><p class="hint">اكتبي أرقاماً فعلية فقط.</p><div class="grid">${S.stats.map((s, i) => field(esc(s.label), `stats.${i}.value`, { type: "num" })).join("")}</div></section>
     <section class="panel"><h2>الجهات والمجالات</h2><div class="grid" style="margin-top:12px">
@@ -406,7 +406,7 @@
         <li><b>التسجيل مقفل:</b> يبقى التدريب ظاهراً ولا يستقبل طلبات.</li><li><b>قريباً:</b> يستطيع الزائر تسجيل اهتمامه فقط.</li></ul>
         <p style="margin-top:8px">كلما حُجز مقعد، حدّثي «المقاعد المتبقية» بنفسك ثم انشري.</p></li>
       <li><h2>أضيفي تدريباً جديداً</h2><ol><li>من «التدريبات» اضغطي «إضافة تدريب» واملئي الاسم والسعر والنصوص.</li><li>يكون التدريب مخفياً في البداية. عندما يجهز، أزيلي علامة «إخفاء التدريب من الموقع» من «خيارات».</li></ol></li>
-      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب رأيه ويختار النجوم، فيصلك على واتساب.</li><li>اضغطي الرابط في آخر الرسالة. تفتح اللوحة، ويظهر الرأي في «آراء تنتظر قرارك».</li><li>اضغطي «موافقة» إذا أردتِ نشره، أو «رفض» إذا لم تريديه.</li><li>اضغطي «نشر التعديلات»، فيظهر الرأي على الموقع.</li></ol><p style="margin-top:8px">الآراء المنتظرة محفوظة على الجهاز الذي فتحتِ عليه الرابط. لحذف رأي منشور اضغطي «حذف الرأي» ثم انشري.</p><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب رأيه ويختار النجوم، فيصلك على واتساب.</li><li>انسخي الرسالة كاملة: اضغطي عليها مطولاً، ثم «نسخ».</li><li>افتحي «الآراء والأرقام والصور» والصقيها في «رأي جديد من واتساب».</li><li>اضغطي «إضافة إلى الموقع» إذا أردتِ نشره، أو «رفض» إذا لم تريديه.</li></ol><p style="margin-top:8px">إذا كانت لديكِ تعديلات أخرى غير منشورة، يبقى الرأي معها حتى تضغطي «نشر التعديلات». لحذف رأي منشور اضغطي «حذف الرأي» ثم انشري.</p><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
       <li><h2>أضيفي صوراً أو استبدليها</h2><ol><li><b>صور المعرض:</b> من «الآراء والأرقام والصور» اضغطي «إضافة صور»، واختاري صورة أو أكثر من جوالك أو جهازك، ثم اكتبي وصفاً لكل صورة.</li><li><b>للتغيير:</b> اضغطي «استبدال» بجانب الصورة، أو «تقديم» لتغيير ترتيبها، أو «إزالة».</li><li><b>صورة لتدريب محدد:</b> من «التدريبات» اضغطي «تعديل» ثم «إضافة صورة». تظهر داخل تفاصيل التدريب.</li><li>عايني ثم انشري. تُرفع الصور عند النشر فقط.</li></ol><p style="margin-top:8px">خذي موافقة الأشخاص الظاهرين قبل النشر. إزالة الصورة تخفيها عن الموقع، لكن نسخة منها تبقى في سجل GitHub العام.</p><button class="btn" type="button" data-go="proof">فتح الصور</button></li>
       <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». ترينه على جهازك فوراً، ويصل إلى باقي الزوار خلال أقل من دقيقة عادةً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
     </ol>
@@ -466,7 +466,7 @@
       ({ faq: S.faq, tst: S.testimonials, shot: S.gallery })[k].splice(i, 1); touched(); render(true);
     } else if ((b = hit("[data-accept]"))) decide(b.dataset.accept, true);
     else if ((b = hit("[data-refuse]"))) decide(b.dataset.refuse, false);
-    else if (hit("#pasteReview")) { const g = receive($("#pasteBox").value); if (!g) return say("لم نجد رابط الرأي في النص. انسخي رسالة واتساب كاملة، ومعها الرابط في آخرها.", "bad"); render(true); tellReceived(g); }
+    else if (hit("#pasteReview")) { const g = receive($("#pasteBox").value); if (g) render(true); tellReceived(g); }
     else if (hit("#restoreOld")) { S = normalize(pendingDraft); say(""); touched(); render(); toast("استرجعتِ تعديلاتك"); }
     else if (hit("#dropOld")) { store.del(DRAFT); store.del("zjAdminDraft"); say(""); }
     else if (hit("#printGuide")) print();
@@ -639,7 +639,6 @@
     if (d && d.data && d.base === liveRaw) S = normalize(d.data);
     else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
     settleInbox(window.SITE); P.heal(); render(); tidyPhotos(); backToPlace();
-    if (arrived) { tellReceived(arrived.got); arrived = null; }
     if (pendingDraft && JSON.stringify(normalize(pendingDraft)) !== base) say(`لديكِ تعديلات قديمة لم تُنشر، وقد تغيّر الموقع بعدها.<br><button class="btn" type="button" id="restoreOld">استرجاعها</button> <button class="btn" type="button" id="dropOld">حذفها</button>`);
   }
 

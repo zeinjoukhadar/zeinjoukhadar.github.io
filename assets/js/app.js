@@ -352,15 +352,15 @@
   /* only the reviews Zein accepted in the dashboard */
   (function reviews() {
     const FIRST = 6, known = (t) => { const x = t.tid && S.trainings.find((y) => y.id === t.tid); return x ? x.ar : t.training; };
-    const list = S.testimonials.filter((t) => t.text && t.name), show = list.length > 0;
-    $("#testimonials").hidden = !show; $$("[data-reviews-tab]").forEach((a) => (a.hidden = !show));
+    const list = S.testimonials.filter((t) => t.text && t.name);
     const draw = (all) => {
       $("#moreReviews").hidden = all || list.length <= FIRST;
       $("#testimonialsRow").innerHTML = (all ? list : list.slice(0, FIRST)).map((t) => `<figure class="tst" data-spot>
       <svg class="tst__q" viewBox="0 0 32 24" aria-hidden="true"><path d="M0 24V14C0 6 4 1 12 0l1 4c-4 1-6 4-6 8h6v12zm19 0V14c0-8 4-13 12-14l1 4c-4 1-6 4-6 8h6v12z"/></svg>
       ${t.rating ? `<div class="tst__stars" role="img" aria-label="${+t.rating} من 5">${"★".repeat(+t.rating)}<span>${"★".repeat(5 - +t.rating)}</span></div>` : ""}
       <blockquote dir="auto">${esc(t.text)}</blockquote>
-      <figcaption><span class="tst__av" aria-hidden="true">${esc([...String(t.name).trim()][0])}</span><span><b><bdi>${esc(t.name)}</bdi></b>${t.training ? `<small>${esc(known(t))}</small>` : ""}</span></figcaption></figure>`).join("");
+      <figcaption><span class="tst__av" aria-hidden="true">${esc([...String(t.name).trim()][0])}</span><span><b><bdi>${esc(t.name)}</bdi></b>${t.training ? `<small>${esc(known(t))}</small>` : ""}</span></figcaption></figure>`).join("") ||
+        `<p class="testimonials__none">حضرت تدريباً مع زين؟ كن أول من يشارك رأيه هنا.</p>`;
     };
     draw(false);
     $("#moreReviews").addEventListener("click", () => draw(true));

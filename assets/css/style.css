@@ -1369,8 +1369,8 @@ html.is-back .intro{display:none}
 html.is-back body{visibility:hidden}
 
 /* reviews */
-[data-reviews-tab][hidden]{display:none!important}
 .tst blockquote{overflow-wrap:anywhere;white-space:pre-line}
+.testimonials__none{grid-column:1/-1;margin:0;padding:34px 26px;border:1.5px dashed rgba(17,100,253,.4);border-radius:var(--r-l);text-align:center;color:var(--ink-2)}
 .testimonials__end{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .form__msg a{color:inherit;font-weight:700}
 @media (min-width:961px){.testimonials__row{grid-template-columns:repeat(3,minmax(0,1fr))}}

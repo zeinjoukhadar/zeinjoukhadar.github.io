@@ -131,7 +131,7 @@
     "فتح محادثة إنستغرام": "Open Instagram chat", "نسخ الطلب": "Copy request", "لم يُنسخ تلقائياً. حدّد النص وانسخه يدوياً.": "It wasn't copied automatically. Select the text and copy it.",
     "الصق نص الطلب في محادثة إنستغرام واضغط إرسال. سنتواصل معك لتأكيد التفاصيل.": "Paste your request into the Instagram chat and press send. We'll contact you to confirm the details.",
     "روابط مختصرة": "Quick links", "سياسة الخصوصية والشروط والأحكام وسياسة الإلغاء والاسترداد تُنشر بعد اعتمادها.": "Privacy, terms and cancellation policies will be published once approved.",
-    "شاركنا رأيك": "Share your feedback", "الآراء": "Reviews", "عرض كل الآراء": "Show all reviews",
+    "شاركنا رأيك": "Share your feedback", "الآراء": "Reviews", "حضرت تدريباً مع زين؟ كن أول من يشارك رأيه هنا.": "Attended a training with Zein? Be the first to share your feedback here.", "عرض كل الآراء": "Show all reviews",
     "يصل رأيك إلى زين أولاً، وهي تختار الآراء التي تُنشر على الموقع. يمكنك طلب حذف رأيك في أي وقت.": "Your feedback goes to Zein first, and she chooses which reviews appear on the site. You can ask for yours to be removed at any time.", "مجالاً": "areas",
     "التسجيل مع زين جوخه دار": "Register with Zein Joukhadar",
     "رأيك يساعد غيرك على اختيار التدريب المناسب، ويساعدني على تطوير التدريبات. يستغرق دقيقة واحدة.": "Your feedback helps others choose the right training and helps me improve. It takes one minute.",

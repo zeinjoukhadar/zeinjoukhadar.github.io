@@ -1,5 +1,5 @@
 /* Review page: a past trainee writes feedback and sends it to Zein on WhatsApp (or by email).
-   The message ends with a link that opens the review in her dashboard, where she accepts or refuses it. */
+   She copies the message into her dashboard and decides there whether it goes on the site. */
 (() => {
   "use strict";
   const S = window.SITE || {}, C = S.contact || {};
@@ -29,10 +29,7 @@
     if (bad) { bad.focus(); msg.className = "form__msg bad"; msg.textContent = "أكمل الحقول المحددة بالأحمر."; return; }
 
     const data = Object.fromEntries(new FormData(form).entries());
-    if (!data["الموافقة على النشر"]) data["الموافقة على النشر"] = "لا";
-    const now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-    const link = ZJ_REVIEW.make(new URL("../admin.html", location.href.replace(/[?#].*$/, "")).href, { agreed: data["الموافقة على النشر"] === "نعم", rating: +data["التقييم"], tid: $("[data-trainings]").selectedOptions[0].dataset.id || "", training: data["التدريب"], name: data["الاسم"], text: data["الرأي"], at: day });
-    const text = "رأي متدرب\n" + Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${k === "التقييم" ? "★".repeat(+v) + ` (${v}/5)` : v}`).join("\n") + `\n\nرابط خاص بزين لمراجعة الرأي:\n${link}`;
+    const text = ZJ_REVIEW.make({ name: data["الاسم"], training: data["التدريب"], rating: +data["التقييم"], text: data["الرأي"], agreed: data["الموافقة على النشر"] === "نعم" });
 
     if (waUrl) {
       window.open(`${waUrl}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
