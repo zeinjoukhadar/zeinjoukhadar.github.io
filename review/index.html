@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=block" rel="stylesheet">
 <script>/* language: ?lang=en or the visitor's last choice */(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}var l=q;if(!l){try{l=localStorage.getItem('zjLang')}catch(e){}}if(q){try{localStorage.setItem('zjLang',q)}catch(e){}}l=l==='en'?'en':'ar';window.ZJ_LANG=l;if(l==='en'){var d=document.documentElement;d.lang='en';d.dir='ltr';d.classList.add('is-en');}})();</script>
-<link rel="stylesheet" href="../assets/css/style.css?v=20261230">
-<link rel="stylesheet" href="../assets/css/register.css?v=20261230">
-<link rel="stylesheet" href="../assets/css/select.css?v=20261230">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261230b">
+<link rel="stylesheet" href="../assets/css/register.css?v=20261230b">
+<link rel="stylesheet" href="../assets/css/select.css?v=20261230b">
 </head>
 <body class="reg">
 <header class="reg__top">
@@ -35,15 +35,17 @@
   <div class="booking">
     <form class="form" id="form-review" data-kind="رأي متدرب" novalidate>
       <div class="form__grid">
-        <label class="f"><span>الاسم</span><input name="الاسم" required autocomplete="name"></label>
+        <label class="f"><span>الاسم</span><input name="الاسم" required maxlength="60" autocomplete="name"></label>
         <label class="f"><span>التدريب الذي حضرته</span><select name="التدريب" required data-trainings></select></label>
         <fieldset class="f f--wide"><legend>تقييمك للتدريب</legend>
           <div class="stars" role="radiogroup" aria-label="التقييم من 5">
             <label><input type="radio" name="التقييم" value="5" required><span>★</span></label><label><input type="radio" name="التقييم" value="4"><span>★</span></label><label><input type="radio" name="التقييم" value="3"><span>★</span></label><label><input type="radio" name="التقييم" value="2"><span>★</span></label><label><input type="radio" name="التقييم" value="1"><span>★</span></label>
           </div>
         </fieldset>
-        <label class="f f--wide"><span>رأيك بالتدريب</span><textarea name="الرأي" rows="4" required placeholder="ما الذي استفدته؟ وكيف ساعدك التدريب؟"></textarea></label>
+        <label class="f f--wide"><span>رأيك بالتدريب</span><textarea name="الرأي" rows="4" required minlength="10" maxlength="700" placeholder="ما الذي استفدته؟ وكيف ساعدك التدريب؟"></textarea></label>
         <label class="check f--wide"><input type="checkbox" name="الموافقة على النشر" value="نعم"> <span>أوافق على نشر رأيي مع اسمي على موقع زين.</span></label>
+        <p class="note f--wide" id="publishNote" hidden>إذا وافقت، يظهر رأيك على الموقع فور إرساله. يمكنك طلب حذفه في أي وقت بالتواصل مع زين.</p>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
       </div>
       <button class="btn btn--blue btn--wide" type="submit">إرسال رأيي</button>
       <p class="form__msg" role="status" aria-live="polite"></p>
@@ -52,10 +54,11 @@
 </main>
 <footer class="reg__foot"><span dir="ltr">© 2026 Zein Joukhadar</span> · <a href="../">الموقع الرئيسي</a></footer>
 <script>document.write('<script src="../assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="../assets/js/fresh.js?v=20261230"></script>
-<script src="../assets/js/data-en.js?v=20261230"></script>
-<script src="../assets/js/i18n.js?v=20261230"></script>
-<script src="../assets/js/select.js?v=20261230"></script>
-<script src="../assets/js/review.js?v=20261230"></script>
+<script src="../assets/js/fresh.js?v=20261230b"></script>
+<script src="../assets/js/data-en.js?v=20261230b"></script>
+<script src="../assets/js/i18n.js?v=20261230b"></script>
+<script src="../assets/js/select.js?v=20261230b"></script>
+<script src="../assets/js/reviews.js?v=20261230b"></script>
+<script src="../assets/js/review.js?v=20261230b"></script>
 </body>
 </html>

@@ -349,14 +349,32 @@
   });
 
   /* ---------------- TESTIMONIALS ---------------- */
-  if (S.testimonials.length) {
-    $("#testimonials").hidden = false;
-    $("#testimonialsRow").innerHTML = S.testimonials.filter((t) => t.text && t.name).map((t) => `<figure class="tst" data-spot>
+  /* written in the dashboard, plus those trainees sent and agreed to publish */
+  (function reviews() {
+    const R = window.ZJ_REVIEWS, on = !!(R && R.valid(R.url())), hidden = S.reviewsHidden || [], FIRST = 6;
+    let all = false, drawn = "";
+    const draw = (auto) => {
+      const known = (t) => { const x = t.tid && S.trainings.find((y) => y.id === t.tid); return x ? x.ar : t.training; };
+      const list = [...auto.filter((t) => !hidden.includes(t.id)), ...S.testimonials.filter((t) => t.text && t.name)];
+      const key = JSON.stringify(list) + all; if (key === drawn) return; drawn = key;
+      const show = on || list.length > 0;
+      $("#testimonials").hidden = !show; $$("[data-reviews-tab]").forEach((a) => (a.hidden = !show));
+      $("#moreReviews").hidden = all || list.length <= FIRST;
+      $("#testimonialsRow").innerHTML = (all ? list : list.slice(0, FIRST)).map((t) => `<figure class="tst" data-spot>
       <svg class="tst__q" viewBox="0 0 32 24" aria-hidden="true"><path d="M0 24V14C0 6 4 1 12 0l1 4c-4 1-6 4-6 8h6v12zm19 0V14c0-8 4-13 12-14l1 4c-4 1-6 4-6 8h6v12z"/></svg>
-      ${t.rating ? `<div class="tst__stars" aria-label="${+t.rating} من 5">${"★".repeat(+t.rating)}<span>${"★".repeat(5 - +t.rating)}</span></div>` : ""}
-      <blockquote>${esc(t.text)}</blockquote>
-      <figcaption><span class="tst__av" aria-hidden="true">${esc(String(t.name).trim().charAt(0))}</span><span><b>${esc(t.name)}</b>${t.training ? `<small>${esc(t.training)}</small>` : ""}</span></figcaption></figure>`).join("");
-  }
+      ${t.rating ? `<div class="tst__stars" role="img" aria-label="${+t.rating} من 5">${"★".repeat(+t.rating)}<span>${"★".repeat(5 - +t.rating)}</span></div>` : ""}
+      <blockquote dir="auto">${esc(t.text)}</blockquote>
+      <figcaption><span class="tst__av" aria-hidden="true">${esc([...String(t.name).trim()][0])}</span><span><b><bdi>${esc(t.name)}</bdi></b>${t.training ? `<small>${esc(known(t))}</small>` : ""}</span></figcaption></figure>`).join("") ||
+        `<p class="testimonials__none">حضرت تدريباً مع زين؟ كن أول من يشارك رأيه هنا.</p>`;
+    };
+    draw(on ? R.cached() : []);
+    $("#moreReviews").addEventListener("click", () => { all = true; draw(on ? R.cached() : []); });
+    if (!on) return;
+    let last = 0;
+    const refresh = () => { if (document.hidden || Date.now() - last < 30000) return; last = Date.now(); R.load().then(draw, () => { /* offline: the remembered list stays */ }); };
+    refresh(); document.addEventListener("visibilitychange", refresh);
+    addEventListener("storage", (e) => { if (e.key === "zjReviews") draw(R.cached()); });
+  })();
 
   /* ---------------- QUIZ: which training suits me? ---------------- */
   const QZ = EN ? {

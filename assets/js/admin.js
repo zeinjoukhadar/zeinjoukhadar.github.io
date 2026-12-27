@@ -18,7 +18,7 @@
     const s = clone(o);
     s.pricing = s.pricing || { currency: "USD", rate: null };
     s.texts = s.texts || {}; s.contact = s.contact || {};
-    ["testimonials", "gallery", "partners", "faq", "stats", "expertise"].forEach((k) => { s[k] = s[k] || []; });
+    ["testimonials", "gallery", "partners", "faq", "stats", "expertise", "reviewsHidden"].forEach((k) => { s[k] = s[k] || []; });
     return s;
   };
   let liveRaw = JSON.stringify(window.SITE);      // what the site had when this page loaded
@@ -174,7 +174,7 @@
       `<div class="facts"><div><b>${shown.length}</b><span>تدريباً على الموقع</span></div><div><b>${shown.filter((t) => stateOf(t) === "open").length}</b><span>التسجيل مفتوح</span></div><div><b>${S.testimonials.length}</b><span>آراء متدربين</span></div></div>
       <section class="panel"><h2>روابط للمشاركة</h2><p class="hint">انسخي الرابط وأرسليه، أو ضعيه في البايو على إنستغرام.</p>
         ${link("الموقع", BASE)}${link("صفحة التسجيل", BASE + "register/")}${link("حجز استشارة", BASE + "register/?type=consult")}</section>
-      <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب. يكتب المتدرب رأيه ويختار عدد النجوم، فيصلك على واتساب.</p>${reviewLink()}</section>
+      <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب. يكتب المتدرب رأيه ويختار عدد النجوم${reviewsOn() ? "، وإذا وافق على النشر يظهر على الموقع فوراً" : "، فيصلك على واتساب"}.</p>${reviewLink()}${reviewsOn() ? "" : `<p class="hint" style="margin-top:14px">تريدين أن يظهر الرأي على الموقع وحده؟</p><button class="btn" type="button" data-go="proof">تفعيل ظهور الآراء تلقائياً</button>`}</section>
       <section class="panel"><h2>تحتاجين مساعدة؟</h2><p class="hint">الدليل يشرح كل مهمة خطوة بخطوة: تغيير سعر، فتح التسجيل، إضافة تدريب أو رأي أو صورة.</p><button class="btn" type="button" data-go="guide">فتح دليل الاستخدام</button></section>`;
   };
 
@@ -248,8 +248,39 @@
     group("الأسئلة الشائعة", S.faq.map((q, i) => `<div class="item"><div class="grid">${field("السؤال", `faq.${i}.0`, { wide: true })}${field("الجواب", `faq.${i}.1`, { type: "area", wide: true })}</div><button class="btn btn--danger" type="button" data-del="faq" data-i="${i}">حذف السؤال</button></div>`).join("") + `<div class="actions"><button class="btn" type="button" data-add="faq">إضافة سؤال</button></div>`) +
     group("نصوص أخرى", `<div class="grid">${field("الجملة الكبيرة تحت الشريط المتحرك", "texts.manifesto", { type: "area", wide: true })}${field("عنوان قسم التواصل", "texts.contactTitle", { wide: true })}${field("الجملة تحته", "texts.contactLead", { wide: true })}</div>`);
 
-  V.proof = () => head("الآراء والأرقام والصور", "ما تتركينه فارغاً لا يظهر على الموقع.") + `
-    <section class="panel"><h2>آراء المتدربين</h2><p class="hint">أرسلي للمتدرب رابط التقييم، فيصلك رأيه على واتساب. إذا وافق على النشر، اضغطي «إضافة رأي» وانسخيه هنا.</p>${reviewLink()}
+  /* ---------- reviews that arrive by themselves ---------- */
+  const R = window.ZJ_REVIEWS; let AUTO = null, autoAt = 0;
+  const reviewsOn = () => R.valid(S.contact.reviewsUrl);
+  const autoRow = (r) => { const off = S.reviewsHidden.includes(r.id); return `<div class="item auto ${off ? "is-off" : ""}"><p><b><bdi>${esc(r.name)}</bdi></b> <span class="auto__s">${"★".repeat(r.rating)}</span><small>${esc(r.training)}${r.at ? `، ${esc(r.at)}` : ""}</small></p><p dir="auto">${esc(r.text)}</p><button class="btn ${off ? "" : "btn--danger"}" type="button" data-hide-review="${esc(r.id)}">${off ? "إظهار على الموقع" : "إخفاء من الموقع"}</button></div>`; };
+  const autoList = () => (AUTO === null ? `<p class="hint">جارٍ تحميل الآراء…</p>` : AUTO === false ? `<p class="hint">لم نستطع تحميل الآراء. تأكدي من الإنترنت، ثم حدّثي الصفحة.</p>` : AUTO.length ? AUTO.map(autoRow).join("") : `<p class="hint">لم يصل أي رأي بعد. أرسلي رابط التقييم لمتدربيك.</p>`);
+  function pullReviews() {
+    if (!reviewsOn() || Date.now() - autoAt < 15000) return; autoAt = Date.now();
+    R.load(S.contact.reviewsUrl).then((l) => { AUTO = l; }, () => { AUTO = AUTO || false; }).then(() => { const el = $("#autoList"); if (el) el.innerHTML = autoList(); });
+  }
+  const setupReviews = () => `<ol class="steps">
+      <li>اضغطي «نسخ الكود»، ثم «فتح جدول جديد» وسجّلي الدخول بحساب Google الخاص بك.</li>
+      <li>في الجدول افتحي <bdi>Extensions</bdi> ثم <bdi>Apps Script</bdi>. احذفي الموجود، والصقي الكود، واضغطي <bdi>Save</bdi>.</li>
+      <li>اضغطي <bdi>Deploy</bdi> ثم <bdi>New deployment</bdi>، ومن علامة الترس اختاري <bdi>Web app</bdi>.</li>
+      <li>اجعلي <bdi>Execute as</bdi> على <bdi>Me</bdi>، و<bdi>Who has access</bdi> على <bdi>Anyone</bdi>، ثم اضغطي <bdi>Deploy</bdi> ووافقي على الصلاحيات.</li>
+      <li>انسخي رابط <bdi>Web app</bdi> الذي ينتهي بـ <bdi>/exec</bdi>، والصقيه هنا، واضغطي «اختبار الرابط»، ثم «نشر التعديلات».</li></ol>
+    <p class="hint" style="margin-top:10px">قد يعرض Google تنبيهاً أن التطبيق غير موثّق، لأنه كود خاص بك وليس تطبيقاً منشوراً. اضغطي <bdi>Advanced</bdi> ثم <bdi>Go to</bdi>. الكود يصل إلى هذا الجدول فقط، ويرسل بريداً إليكِ.</p>
+    <div class="actions"><button class="btn btn--main" type="button" id="copyScript">نسخ الكود</button><a class="btn" href="https://sheets.new" target="_blank" rel="noopener">فتح جدول جديد</a></div>`;
+  const reviewsPanel = () => `<section class="panel"><h2>ظهور الآراء تلقائياً</h2><p class="hint">${reviewsOn() ? "مفعّل. كل رأي يوافق صاحبه على نشره يظهر على الموقع فور إرساله، ويصلك بريد به." : "بعد هذا الإعداد (مرة واحدة) يظهر رأي المتدرب على الموقع فور موافقته وإرساله، في تبويب «الآراء»."}</p>
+      ${reviewsOn() ? "" : setupReviews()}
+      <div class="grid" style="margin-top:14px">${field("رابط استقبال الآراء", "contact.reviewsUrl", { type: "null", ltr: true, wide: true, ph: "https://script.google.com/macros/s/.../exec" })}</div>
+      <div class="actions"><button class="btn" type="button" id="testReviews">اختبار الرابط</button></div>
+      ${reviewsOn() ? `<h3 style="margin-top:22px">آراء وصلت من الرابط</h3><p class="hint">الإخفاء يطبَّق بعد «نشر التعديلات». للحذف النهائي احذفي سطر الرأي من الجدول.</p><div id="autoList">${autoList()}</div>` : ""}</section>`;
+  async function testReviews() {
+    const u = (S.contact.reviewsUrl || "").trim(), b = $("#testReviews");
+    if (!R.valid(u)) return say("الصقي رابط Web app كاملاً. يبدأ بـ https://script.google.com وينتهي بـ /exec.", "bad");
+    b.disabled = true; b.textContent = "جارٍ الاختبار…";
+    try { AUTO = await R.load(u); autoAt = Date.now(); render(true); say(isDirty() ? "الرابط يعمل. اضغطي «نشر التعديلات» لتفعيله على الموقع." : "الرابط يعمل.", "ok"); }
+    catch { b.disabled = false; b.textContent = "اختبار الرابط"; say("لم يستجب الرابط. تأكدي أن Who has access على Anyone، وأنك نسختِ رابط Web app وليس رابط الجدول.", "bad"); }
+  }
+
+  V.proof = () => { pullReviews(); return head("الآراء والأرقام والصور", "ما تتركينه فارغاً لا يظهر على الموقع.") + reviewsPanel() + proofPage(); };
+  const proofPage = () => `
+    <section class="panel"><h2>رابط التقييم والآراء المضافة يدوياً</h2><p class="hint">أرسلي للمتدرب هذا الرابط. ${reviewsOn() ? "أضيفي يدوياً فقط الآراء التي وصلتك بطريقة أخرى ووافق أصحابها على نشرها." : "يصلك رأيه على واتساب. إذا وافق على النشر، اضغطي «إضافة رأي» وانسخيه هنا."}</p>${reviewLink()}
       ${S.testimonials.map((t, i) => `<div class="item"><div class="grid">${field("الاسم", `testimonials.${i}.name`)}${field("التدريب", `testimonials.${i}.training`)}
         ${field("الرأي", `testimonials.${i}.text`, { type: "area", wide: true })}
         <label class="f">التقييم<select data-rate="${i}">${[["", "بدون"], [5, "5 نجوم"], [4, "4 نجوم"], [3, "3 نجوم"], [2, "نجمتان"], [1, "نجمة"]].map(([k, l]) => `<option value="${k}" ${String(t.rating ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
@@ -350,7 +381,7 @@
         <li><b>التسجيل مقفل:</b> يبقى التدريب ظاهراً ولا يستقبل طلبات.</li><li><b>قريباً:</b> يستطيع الزائر تسجيل اهتمامه فقط.</li></ul>
         <p style="margin-top:8px">كلما حُجز مقعد، حدّثي «المقاعد المتبقية» بنفسك ثم انشري.</p></li>
       <li><h2>أضيفي تدريباً جديداً</h2><ol><li>من «التدريبات» اضغطي «إضافة تدريب» واملئي الاسم والسعر والنصوص.</li><li>يكون التدريب مخفياً في البداية. عندما يجهز، أزيلي علامة «إخفاء التدريب من الموقع» من «خيارات».</li></ol></li>
-      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب اسمه ورأيه ويختار عدد النجوم، ثم يصلك التقييم على واتساب.</li><li>تأكدي أن الرسالة فيها «الموافقة على النشر: نعم».</li><li>من «الآراء والأرقام والصور» اضغطي «إضافة رأي»، وانسخي الاسم والرأي وعدد النجوم.</li><li>انشري التعديلات. لا يظهر أي رأي على الموقع قبل أن تنشريه بنفسك.</li></ol><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li><b>للظهور التلقائي (مرة واحدة):</b> من «الآراء والأرقام والصور» اتبعي خطوات «ظهور الآراء تلقائياً».</li><li>بعدها يكتب المتدرب رأيه ويختار النجوم. إذا وافق على النشر، يظهر رأيه فوراً في تبويب «الآراء»، ويصلك بريد به.</li><li>لإخفاء رأي غير مناسب اضغطي «إخفاء من الموقع» بجانبه، ثم «نشر التعديلات».</li><li>إذا لم يوافق المتدرب، يصلك الرأي وحدك ولا يظهر على الموقع.</li></ol><p style="margin-top:8px">قبل الإعداد التلقائي تصلك الآراء على واتساب، وتضيفينها بنفسك من زر «إضافة رأي».</p><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
       <li><h2>أضيفي صوراً أو استبدليها</h2><ol><li><b>صور المعرض:</b> من «الآراء والأرقام والصور» اضغطي «إضافة صور»، واختاري صورة أو أكثر من جوالك أو جهازك، ثم اكتبي وصفاً لكل صورة.</li><li><b>للتغيير:</b> اضغطي «استبدال» بجانب الصورة، أو «تقديم» لتغيير ترتيبها، أو «إزالة».</li><li><b>صورة لتدريب محدد:</b> من «التدريبات» اضغطي «تعديل» ثم «إضافة صورة». تظهر داخل تفاصيل التدريب.</li><li>عايني ثم انشري. تُرفع الصور عند النشر فقط.</li></ol><p style="margin-top:8px">خذي موافقة الأشخاص الظاهرين قبل النشر. إزالة الصورة تخفيها عن الموقع، لكن نسخة منها تبقى في سجل GitHub العام.</p><button class="btn" type="button" data-go="proof">فتح الصور</button></li>
       <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». ترينه على جهازك فوراً، ويصل إلى باقي الزوار خلال أقل من دقيقة عادةً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
     </ol>
@@ -404,7 +435,10 @@
       if (k === "training") { if (confirm(`حذف «${S.trainings[cur].ar}»؟ يمكنك إخفاؤه بدلاً من حذفه.`)) { S.trainings.splice(cur, 1); touched(); $("#drawer").close(); toast("حُذف التدريب"); } return; }
       if (!confirm({ faq: "حذف هذا السؤال؟", tst: "حذف هذا الرأي؟", shot: "إزالة هذه الصورة من الموقع؟" }[k])) return;
       ({ faq: S.faq, tst: S.testimonials, shot: S.gallery })[k].splice(i, 1); touched(); render(true);
-    } else if (hit("#restoreOld")) { S = normalize(pendingDraft); say(""); touched(); render(); toast("استرجعتِ تعديلاتك"); }
+    } else if (hit("#testReviews")) testReviews();
+    else if (hit("#copyScript")) fetch("tools/google-apps-script.gs", { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => navigator.clipboard.writeText(t)).then(() => toast("نُسخ الكود. الصقيه في Apps Script"), () => window.open("tools/google-apps-script.gs", "_blank", "noopener"));
+    else if ((b = hit("[data-hide-review]"))) { const id = b.dataset.hideReview, i = S.reviewsHidden.indexOf(id); if (i < 0) S.reviewsHidden.push(id); else S.reviewsHidden.splice(i, 1); touched(); $("#autoList").innerHTML = autoList(); toast(i < 0 ? "سيُخفى بعد نشر التعديلات" : "سيظهر بعد نشر التعديلات"); }
+    else if (hit("#restoreOld")) { S = normalize(pendingDraft); say(""); touched(); render(); toast("استرجعتِ تعديلاتك"); }
     else if (hit("#dropOld")) { store.del(DRAFT); store.del("zjAdminDraft"); say(""); }
     else if (hit("#printGuide")) print();
     else if (hit("#saveCfg")) saveAndTest();
@@ -434,6 +468,7 @@
     if (c.whatsapp) { let n = String(c.whatsapp).replace(/\D/g, "").replace(/^00/, ""); if (/^09\d{8}$/.test(n)) n = "963" + n.slice(1); c.whatsapp = n || null; }
     if (c.instagram) c.instagram = String(c.instagram).replace(/^.*instagram\.com\//, "").replace(/[@/\s]/g, "") || null;
     if (c.linkedin && !/^https?:\/\//.test(c.linkedin)) c.linkedin = "https://" + c.linkedin;
+    if (c.reviewsUrl) c.reviewsUrl = c.reviewsUrl.trim(); if (!s.reviewsHidden.length) delete s.reviewsHidden;
     s.testimonials = s.testimonials.filter((t) => t.name || t.text);
     s.faq = s.faq.filter((q) => q[0] || q[1]);
     return s;
@@ -449,6 +484,7 @@
       if (t.seatsLeft != null && t.seatsLeft > (t.seatsTotal || 20)) out.push(`«${n}»: المقاعد المتبقية أكثر من المقاعد كلها.`);
     });
     s.testimonials.forEach((t) => { if (!t.name || !t.text) out.push("يوجد رأي ينقصه الاسم أو النص."); });
+    if (s.contact.reviewsUrl && !R.valid(s.contact.reviewsUrl)) out.push("رابط استقبال الآراء غير صحيح. يجب أن يبدأ بـ https://script.google.com وينتهي بـ /exec.");
     return [...new Set(out)].map(esc);
   }
 
