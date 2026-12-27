@@ -13,6 +13,8 @@
     (S.trainings || []).filter((t) => !t.hidden).map((t) => `<option data-id="${esc(t.id)}">${esc(t.ar)}</option>`).join("") +
     `<option>${EN ? "Consulting session" : "جلسة استشارية"}</option><option>${EN ? "Corporate training" : "تدريب لمؤسسة"}</option>`;
 
+  if (document.documentElement.classList.contains("only-review")) { const l = $(".reg__brand"); l.removeAttribute("href"); l.removeAttribute("aria-label"); $(".reg__home").remove(); }
+
   const form = $("#form-review"), SHORT = EN ? "Please write at least 10 characters." : "اكتب 10 أحرف على الأقل.";
   form.addEventListener("submit", (e) => {
     e.preventDefault();

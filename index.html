@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* a tab opened from the review link stays on the review page, even when "review" is deleted from the address */
+try{if(sessionStorage.getItem('zjOnlyReview')&&!location.search&&!location.hash)location.replace('review/');else if(!/[?&](embed|preview)=1/.test(location.search))sessionStorage.setItem('zjFromSite','1');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zein Joukhadar | Professional Trainer &amp; Freelance Consultant</title>
 <meta name="description" content="زين جوخه دار، مدربة ومستشارة عمل حر. تدريبات تفاعلية واستشارات فردية في العمل الحر، إعداد المدربين، المهارات الإدارية والتأهيل لسوق العمل. تدريبات خاصة وجماعية حضورية وأونلاين.">
@@ -18,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=block" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261230d">
-<link rel="stylesheet" href="assets/css/select.css?v=20261230d">
+<link rel="stylesheet" href="assets/css/style.css?v=20261230e">
+<link rel="stylesheet" href="assets/css/select.css?v=20261230e">
 <script>/* language: ?lang=en or the visitor's last choice */(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}var l=q;if(!l){try{l=localStorage.getItem('zjLang')}catch(e){}}if(q){try{localStorage.setItem('zjLang',q)}catch(e){}}l=l==='en'?'en':'ar';window.ZJ_LANG=l;if(l==='en'){var d=document.documentElement;d.lang='en';d.dir='ltr';d.classList.add('is-en');}})();</script>
 <script>document.documentElement.classList.add('js');
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
@@ -511,14 +513,14 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>/* always load the newest prices and texts */document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="assets/js/fresh.js?v=20261230d"></script>
+<script src="assets/js/fresh.js?v=20261230e"></script>
 <script>/* admin preview: show unpublished edits from admin.html */try{if(/[?&]preview=1/.test(location.search)){var d=localStorage.getItem('zjDraft');if(d)window.SITE=JSON.parse(d);}}catch(e){}</script>
-<script src="assets/js/logo-data.js?v=20261230d"></script>
-<script src="assets/js/data-en.js?v=20261230d"></script>
-<script src="assets/js/i18n.js?v=20261230d"></script>
-<script src="assets/js/price.js?v=20261230d"></script>
-<script src="assets/js/select.js?v=20261230d"></script>
-<script src="assets/js/app.js?v=20261230d"></script>
+<script src="assets/js/logo-data.js?v=20261230e"></script>
+<script src="assets/js/data-en.js?v=20261230e"></script>
+<script src="assets/js/i18n.js?v=20261230e"></script>
+<script src="assets/js/price.js?v=20261230e"></script>
+<script src="assets/js/select.js?v=20261230e"></script>
+<script src="assets/js/app.js?v=20261230e"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
