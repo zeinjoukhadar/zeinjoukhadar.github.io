@@ -190,6 +190,9 @@
       .observe(d, { attributes: true, attributeFilter: ["open"] });
   });
 
+  /* dashboard preview: photos that are not published yet are read from this browser */
+  if (/[?&]preview=1/.test(location.search)) { const s = document.createElement("script"); s.src = "assets/js/photo-store.js"; s.onload = () => window.ZJ_PHOTOS.heal(); document.head.append(s); }
+
   /* ---------------- SHEET (details dialog) ---------------- */
   const sheet = $("#sheet"), sheetBody = $("#sheetBody");
   function openSheet(id) {
@@ -203,7 +206,7 @@
       : `<a class="btn btn--blue" href="#contact" data-book="training" data-training="${t.id}" data-mode="جماعي">${t.status === "open" && t.date ? "احجز مقعدك" : "سجّل اهتمامك"}</a>`;
     sheetBody.innerHTML = `
       <div class="sheet__hero">
-        <div class="sheet__cover">${coverSVG(t)}</div>
+        ${t.photo ? `<div class="sheet__cover sheet__cover--photo"><img src="${esc(t.photo)}" alt="${esc(t.ar)}" decoding="async"></div>` : `<div class="sheet__cover">${coverSVG(t)}</div>`}
         <span class="card__track">${esc(tr.ar)} · ${esc(tr.en)}</span>
         <h3 id="sheet-title">${esc(t.ar)}</h3>
         <span class="en" dir="ltr">${esc(t.en)}</span>
@@ -303,7 +306,9 @@
   /* ---------------- GALLERY ---------------- */
   const g = $("#galleryGrid");
   const igUrl = S.contact.instagram ? `https://www.instagram.com/${S.contact.instagram}/` : null;
-  const photos = (S.gallery || []).filter((x) => x && x.src);
+  const photos = (S.gallery || []).filter((x) => x && x.src).map((x) => (EN && x.en ? { ...x, title: x.en } : x));
+  // an odd tall photo goes last, otherwise it can leave a hole between the wide ones
+  if (photos.filter((x) => !x.wide).length % 2) { const i = photos.map((x) => !x.wide).lastIndexOf(true); photos.push(photos.splice(i, 1)[0]); }
   // cells taken in a 4-column grid (tall photo = 1, wide = 2); the Instagram card fills what is left of the last row
   const cells = photos.reduce((n, x) => n + (x.wide ? 2 : 1), 0), tall = photos.filter((x) => !x.wide).length;
   g.style.setProperty("--fill4", (4 - (cells % 4)) % 4 || 4);

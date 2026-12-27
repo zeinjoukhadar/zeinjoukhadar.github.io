@@ -1357,3 +1357,9 @@ html.is-en .photo__prev svg,html.is-en .photo__next svg{transform:scaleX(-1)}
 .skip:not(:focus){opacity:0}
 /* in English the small English label would repeat the heading */
 html.is-en .sec-head > .en,html.is-en .about__vm h3 span,html.is-en .about__values-h span,html.is-en .corporate__copy > .en,html.is-en .formats__switch button span{display:none}
+
+/* training photo inside its details */
+.sheet__cover.sheet__cover--photo{height:clamp(190px,30vw,340px)}
+.sheet__cover--photo img{position:static;transform:none;opacity:1;width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+.sheet:has(.sheet__cover--photo) .sheet__close{background:rgba(2,10,36,.68);color:#fff}
+html:not(.is-en) .sheet__hero .en{text-align:right}

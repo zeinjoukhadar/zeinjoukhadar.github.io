@@ -179,3 +179,10 @@ body:not(.is-locked) > .gate{display:none}
 .gate__box > .gate__link{color:rgba(255,255,255,.75)}
 .gate .btn{min-height:46px}
 .steps{padding-inline-start:20px;display:grid;gap:6px}
+
+/* review link and photos */
+.link--one{grid-template-columns:minmax(0,1fr);background:var(--bg);border:0;border-radius:10px;padding:12px 14px;margin-top:12px}
+.link--one code{grid-column:auto;grid-row:auto;font-size:14.5px;color:var(--ink)}
+.trphoto{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:14px}
+.shot img{background:var(--line)}
+@media (max-width:560px){.shot{grid-template-columns:72px minmax(0,1fr);gap:12px}.shot img{width:72px;height:90px}}

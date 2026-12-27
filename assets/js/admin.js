@@ -112,6 +112,60 @@
   const group = (title, body, open) => `<details class="panel" ${open ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`;
   const V = {};
 
+  /* the page where trainees write their review */
+  const REVIEW = BASE + "review/";
+  const reviewText = () => `مرحباً، شكراً لحضورك التدريب معي. يسعدني أن تشاركني رأيك من هذا الرابط، ولن يأخذ أكثر من دقيقة:\n${REVIEW}`;
+  const reviewLink = () => `<div class="link link--one"><code>${esc(REVIEW)}</code></div>
+    <div class="actions"><button class="btn btn--main" type="button" data-copy="${esc(REVIEW)}">نسخ رابط التقييم</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(reviewText())}" target="_blank" rel="noopener">إرساله على واتساب</a><a class="btn" href="${esc(REVIEW)}" target="_blank" rel="noopener">فتح الصفحة</a></div>`;
+
+  /* ---------- photos ----------
+     A chosen photo is made smaller, kept in this browser (photo-store.js) and uploaded with «نشر التعديلات».
+     Drawing it again also drops hidden data such as the place where it was taken. */
+  const P = window.ZJ_PHOTOS, DIR = "assets/gallery/";
+  const refs = (o) => [...new Set(JSON.stringify(o || {}).match(/assets\/gallery\/[\w.-]+/g) || [])];
+  const CONSENT = "انشري فقط صوراً وافق الأشخاص الظاهرون فيها على نشرها.";
+  function pickFiles(many) {
+    return new Promise((ok) => {
+      const el = document.createElement("input"); el.type = "file"; el.accept = "image/jpeg,image/png,image/webp"; el.multiple = many; el.hidden = true;
+      const end = () => { ok([...el.files]); el.remove(); };
+      el.addEventListener("change", end); el.addEventListener("cancel", end);
+      document.body.append(el); el.click();
+    });
+  }
+  async function shrink(file) {
+    const url = URL.createObjectURL(file), im = new Image();
+    try {
+      im.src = url; await im.decode();
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      const to = (type) => new Promise((ok) => c.toBlob(ok, type, .82));
+      let b = await to("image/webp"); if (!b || b.type !== "image/webp") b = await to("image/jpeg");   // Safari cannot write webp
+      if (!b) throw new Error("no image");
+      const src = `${DIR}u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${b.type === "image/webp" ? "webp" : "jpg"}`;
+      await P.put(src, b);
+      return { src, wide: c.width / c.height >= 1.2 };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function takePhotos(many) {
+    const files = await pickFiles(many), out = [], bad = [];
+    if (files.length) toast("جارٍ تجهيز الصور…");
+    for (const f of files) { try { out.push(await shrink(f)); } catch { bad.push(f.name); } }
+    if (bad.length) alert(`لم نستطع فتح: ${bad.join("، ")}. اختاري صورة من نوع JPG أو PNG.`);
+    return out;
+  }
+  async function photoAction(b) {
+    const k = b.dataset.photo, item = S.gallery[+b.dataset.i], t = S.trainings[cur];
+    if (k === "add") { const got = await takePhotos(true); if (!got.length) return; got.forEach((p) => S.gallery.push({ src: p.src, title: "", ...(p.wide ? { wide: true } : {}) })); touched(); render(true); toast(got.length > 1 ? "أُضيفت الصور. اكتبي وصفها ثم انشري" : "أُضيفت الصورة. اكتبي وصفها ثم انشري"); return; }
+    if (k === "swap") { const [p] = await takePhotos(false); if (!p) return; item.src = p.src; if (p.wide) item.wide = true; else delete item.wide; touched(); render(true); toast("استُبدلت الصورة. راجعي وصفها ثم انشري"); return; }
+    if (k === "training") { const [p] = await takePhotos(false); if (!p) return; t.photo = p.src; }
+    if (k === "untraining") { if (!confirm("إزالة صورة هذا التدريب؟")) return; delete t.photo; }
+    touched(); $("#trPhoto").innerHTML = trainingPhoto(t);
+  }
+  const trainingPhoto = (t) => `<h2>صورة التدريب</h2><p class="hint">اختيارية. تظهر في أعلى نافذة تفاصيل التدريب على الموقع. ${CONSENT}</p>
+    ${t.photo ? `<img class="trphoto" src="${esc(t.photo)}" alt="صورة التدريب الحالية">` : ""}
+    <div class="actions"><button class="btn" type="button" data-photo="training">${t.photo ? "استبدال الصورة" : "إضافة صورة"}</button>${t.photo ? `<button class="btn btn--danger" type="button" data-photo="untraining">إزالة الصورة</button>` : ""}</div>`;
+
   V.home = () => {
     const shown = S.trainings.filter((t) => !t.hidden);
     const link = (n, u) => `<div class="link"><b>${n}</b><code>${esc(u)}</code><button class="btn" type="button" data-copy="${esc(u)}">نسخ</button></div>`;
@@ -119,8 +173,9 @@
       (TOKEN ? (LOCK ? "" : `<section class="panel"><h2>احمي اللوحة بكلمة سر</h2><p class="hint">حالياً يستطيع أي شخص يعرف الرابط أن يفتح اللوحة، لكنه لا يستطيع النشر.</p><button class="btn btn--main" type="button" data-go="settings">تعيين كلمة السر</button></section><div style="height:16px"></div>`) : `<section class="panel"><h2>خطوة أولى قبل النشر</h2><p class="hint">اربطي اللوحة بحسابك على GitHub مرة واحدة على هذا الجهاز، وبعدها يعمل زر «نشر التعديلات».</p><button class="btn btn--main" type="button" data-go="settings">ربط اللوحة</button></section><div style="height:16px"></div>`) +
       `<div class="facts"><div><b>${shown.length}</b><span>تدريباً على الموقع</span></div><div><b>${shown.filter((t) => stateOf(t) === "open").length}</b><span>التسجيل مفتوح</span></div><div><b>${S.testimonials.length}</b><span>آراء متدربين</span></div></div>
       <section class="panel"><h2>روابط للمشاركة</h2><p class="hint">انسخي الرابط وأرسليه، أو ضعيه في البايو على إنستغرام.</p>
-        ${link("الموقع", BASE)}${link("صفحة التسجيل", BASE + "register/")}${link("حجز استشارة", BASE + "register/?type=consult")}${link("طلب رأي من متدرب", BASE + "review/")}</section>
-      <section class="panel"><h2>تحتاجين مساعدة؟</h2><p class="hint">الدليل يشرح كل مهمة خطوة بخطوة: تغيير سعر، فتح التسجيل، إضافة تدريب أو رأي.</p><button class="btn" type="button" data-go="guide">فتح دليل الاستخدام</button></section>`;
+        ${link("الموقع", BASE)}${link("صفحة التسجيل", BASE + "register/")}${link("حجز استشارة", BASE + "register/?type=consult")}</section>
+      <section class="panel"><h2>رابط التقييم للمتدربين</h2><p class="hint">أرسليه بعد كل تدريب. يكتب المتدرب رأيه ويختار عدد النجوم، فيصلك على واتساب.</p>${reviewLink()}</section>
+      <section class="panel"><h2>تحتاجين مساعدة؟</h2><p class="hint">الدليل يشرح كل مهمة خطوة بخطوة: تغيير سعر، فتح التسجيل، إضافة تدريب أو رأي أو صورة.</p><button class="btn" type="button" data-go="guide">فتح دليل الاستخدام</button></section>`;
   };
 
   function rows() {
@@ -151,6 +206,7 @@
         ${field("عدد الساعات", p + "hours", { type: "num" })}${field("عدد الجلسات", p + "sessions", { type: "num" })}
         ${field("المقاعد كلها", p + "seatsTotal", { type: "num", ph: "20" })}${field("المقاعد المتبقية", p + "seatsLeft", { type: "num" })}
         <p class="hint f--wide">يظهر عدد المقاعد على الموقع عندما يكون التسجيل مفتوحاً. اتركي «المتبقية» فارغة لإخفائه، واكتبي 0 عند اكتمال العدد.</p></div></section>
+      <section class="panel" id="trPhoto">${trainingPhoto(t)}</section>
       <section class="panel"><h2>النصوص</h2><div class="grid" style="margin-top:12px">
         ${field("الاسم بالعربي", p + "ar")}${field("الاسم بالإنجليزي", p + "en", { ltr: true })}
         ${field("المسار", p + "track", { type: "select", wide: true, options: S.tracks.map((x) => [x.id, x.ar]) })}
@@ -193,18 +249,19 @@
     group("نصوص أخرى", `<div class="grid">${field("الجملة الكبيرة تحت الشريط المتحرك", "texts.manifesto", { type: "area", wide: true })}${field("عنوان قسم التواصل", "texts.contactTitle", { wide: true })}${field("الجملة تحته", "texts.contactLead", { wide: true })}</div>`);
 
   V.proof = () => head("الآراء والأرقام والصور", "ما تتركينه فارغاً لا يظهر على الموقع.") + `
-    <section class="panel"><h2>آراء المتدربين</h2><p class="hint">أضيفي آراء حقيقية وافق أصحابها على نشرها. لجمعها أرسلي للمتدربين رابط «طلب رأي» فتصلك على واتساب.</p>
+    <section class="panel"><h2>آراء المتدربين</h2><p class="hint">أرسلي للمتدرب رابط التقييم، فيصلك رأيه على واتساب. إذا وافق على النشر، اضغطي «إضافة رأي» وانسخيه هنا.</p>${reviewLink()}
       ${S.testimonials.map((t, i) => `<div class="item"><div class="grid">${field("الاسم", `testimonials.${i}.name`)}${field("التدريب", `testimonials.${i}.training`)}
         ${field("الرأي", `testimonials.${i}.text`, { type: "area", wide: true })}
         <label class="f">التقييم<select data-rate="${i}">${[["", "بدون"], [5, "5 نجوم"], [4, "4 نجوم"], [3, "3 نجوم"], [2, "نجمتان"], [1, "نجمة"]].map(([k, l]) => `<option value="${k}" ${String(t.rating ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <button class="btn btn--danger" type="button" data-del="tst" data-i="${i}">حذف الرأي</button></div>`).join("")}
-      <div class="actions"><button class="btn btn--main" type="button" data-add="tst">إضافة رأي</button><button class="btn" type="button" data-copy="${esc(BASE + "review/")}">نسخ رابط طلب الرأي</button></div></section>
+      <div class="actions"><button class="btn btn--main" type="button" data-add="tst">إضافة رأي</button></div></section>
     <section class="panel"><h2>خبرتك بالأرقام</h2><p class="hint">اكتبي أرقاماً فعلية فقط.</p><div class="grid">${S.stats.map((s, i) => field(esc(s.label), `stats.${i}.value`, { type: "num" })).join("")}</div></section>
     <section class="panel"><h2>الجهات والمجالات</h2><div class="grid" style="margin-top:12px">
       ${field("المجالات التدريبية", "expertise", { type: "lines", wide: true })}
       ${S.partners.some((x) => typeof x !== "string") ? "" : field("جهات تعاونتِ معها", "partners", { type: "lines", wide: true, help: "كل سطر جهة. اكتبي فقط الجهات التي وافقت على ذكر اسمها." })}</div></section>
-    <section class="panel"><h2>صور التدريبات</h2><p class="hint">غيّري الوصف أو الترتيب، أو أزيلي صورة من الموقع. إضافة صور جديدة تتم عبر من يدير الموقع تقنياً.</p>
-      ${S.gallery.map((x, i) => `<div class="item shot"><img src="${esc(x.src)}" alt=""><div>${field("وصف الصورة", `gallery.${i}.title`)}<div class="actions"><button class="btn" type="button" data-shot="${i}" ${i ? "" : "disabled"}>تقديم</button><button class="btn btn--danger" type="button" data-del="shot" data-i="${i}">إزالة</button></div></div></div>`).join("") || `<p class="hint">لا توجد صور بعد.</p>`}</section>`;
+    <section class="panel"><h2>صور التدريبات</h2><p class="hint">تظهر في قسم «من داخل التدريبات». نصغّر الصورة تلقائياً. ${CONSENT}</p>
+      <div class="actions" style="margin:14px 0 20px"><button class="btn btn--main" type="button" data-photo="add">إضافة صور</button></div>
+      ${S.gallery.map((x, i) => `<div class="item shot"><img src="${esc(x.src)}" alt=""><div><div class="grid">${field("وصف الصورة", `gallery.${i}.title`)}${field("الوصف بالإنجليزي (اختياري)", `gallery.${i}.en`, { ltr: true })}</div><div class="actions"><button class="btn" type="button" data-photo="swap" data-i="${i}">استبدال</button><button class="btn" type="button" data-shot="${i}" ${i ? "" : "disabled"}>تقديم</button><button class="btn btn--danger" type="button" data-del="shot" data-i="${i}">إزالة</button></div></div></div>`).join("") || `<p class="hint">لا توجد صور بعد.</p>`}</section>`;
   document.addEventListener("change", (e) => { const el = e.target.closest("[data-rate]"); if (el) { S.testimonials[+el.dataset.rate].rating = el.value ? +el.value : null; touched(); } });
 
   V.contact = () => head("التواصل والطلبات", "أين يجدك الزوار، وأين تصلك طلباتهم.") + `
@@ -293,7 +350,8 @@
         <li><b>التسجيل مقفل:</b> يبقى التدريب ظاهراً ولا يستقبل طلبات.</li><li><b>قريباً:</b> يستطيع الزائر تسجيل اهتمامه فقط.</li></ul>
         <p style="margin-top:8px">كلما حُجز مقعد، حدّثي «المقاعد المتبقية» بنفسك ثم انشري.</p></li>
       <li><h2>أضيفي تدريباً جديداً</h2><ol><li>من «التدريبات» اضغطي «إضافة تدريب» واملئي الاسم والسعر والنصوص.</li><li>يكون التدريب مخفياً في البداية. عندما يجهز، أزيلي علامة «إخفاء التدريب من الموقع» من «خيارات».</li></ol></li>
-      <li><h2>أضيفي رأي متدرب</h2><ol><li>انسخي «رابط طلب الرأي» وأرسليه للمتدرب.</li><li>يصلك رأيه على واتساب. إذا وافق على النشر، اضغطي «إضافة رأي» وانسخيه.</li></ol><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب اسمه ورأيه ويختار عدد النجوم، ثم يصلك التقييم على واتساب.</li><li>تأكدي أن الرسالة فيها «الموافقة على النشر: نعم».</li><li>من «الآراء والأرقام والصور» اضغطي «إضافة رأي»، وانسخي الاسم والرأي وعدد النجوم.</li><li>انشري التعديلات. لا يظهر أي رأي على الموقع قبل أن تنشريه بنفسك.</li></ol><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>أضيفي صوراً أو استبدليها</h2><ol><li><b>صور المعرض:</b> من «الآراء والأرقام والصور» اضغطي «إضافة صور»، واختاري صورة أو أكثر من جوالك أو جهازك، ثم اكتبي وصفاً لكل صورة.</li><li><b>للتغيير:</b> اضغطي «استبدال» بجانب الصورة، أو «تقديم» لتغيير ترتيبها، أو «إزالة».</li><li><b>صورة لتدريب محدد:</b> من «التدريبات» اضغطي «تعديل» ثم «إضافة صورة». تظهر داخل تفاصيل التدريب.</li><li>عايني ثم انشري. تُرفع الصور عند النشر فقط.</li></ol><p style="margin-top:8px">خذي موافقة الأشخاص الظاهرين قبل النشر. إزالة الصورة تخفيها عن الموقع، لكن نسخة منها تبقى في سجل GitHub العام.</p><button class="btn" type="button" data-go="proof">فتح الصور</button></li>
       <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». يظهر التحديث للجميع خلال دقيقتين تقريباً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
     </ol>
     <div style="height:16px"></div>
@@ -333,6 +391,7 @@
     else if (hit("[data-close-drawer]")) $("#drawer").close();
     else if ((b = hit("[data-lockall]"))) { const v = b.dataset.lockall === "1"; S.trainings.forEach((t) => { t.locked = v; }); touched(); render(true); toast(v ? "قُفل التسجيل في كل التدريبات" : "أُلغي القفل عن كل التدريبات"); }
     else if ((b = hit("[data-move]"))) { const j = cur + +b.dataset.move; [S.trainings[cur], S.trainings[j]] = [S.trainings[j], S.trainings[cur]]; touched(); cur = j; $("#drawerBody").innerHTML = drawerHTML(j); toast("تغيّر الترتيب"); }
+    else if ((b = hit("[data-photo]"))) photoAction(b);
     else if ((b = hit("[data-shot]"))) { const i = +b.dataset.shot; [S.gallery[i - 1], S.gallery[i]] = [S.gallery[i], S.gallery[i - 1]]; touched(); render(true); }
     else if (hit("[data-dup]")) { const c = clone(S.trainings[cur]); c.id = "training-" + Date.now().toString(36); c.ar += " (نسخة)"; c.hidden = true; S.trainings.splice(cur + 1, 0, c); touched(); openDrawer(cur + 1); toast("هذه نسخة مخفية من التدريب"); }
     else if ((b = hit("[data-add]"))) {
@@ -439,18 +498,55 @@
     catch (s) { render(); say(why(s), "bad"); }
   });
 
+  const blob64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+  /* photos and texts go up together in one commit, so the site never shows a text whose photo is missing */
+  async function commitAll(g, head, add, gone, step) {
+    const call = async (path, body, method = "POST") => {
+      const r = await fetch(`${g.repo}/git/${path}`, { method: body ? method : "GET", headers: { ...g.headers, ...(body ? { "Content-Type": "application/json" } : {}) }, cache: "no-store", body: body && JSON.stringify(body) });
+      if (!r.ok) throw r.status; return r.json();
+    };
+    const file = (path, sha) => ({ path, mode: "100644", type: "blob", sha }), tree = [];
+    for (const [i, [path, blob]] of add.entries()) { step(`رفع الصور ${i + 1} من ${add.length}…`); tree.push(file(path, (await call("blobs", { content: await blob64(blob), encoding: "base64" })).sha)); }
+    step("جارٍ النشر…");
+    if (gone.length) {
+      const r = await fetch(`${g.repo}/contents/${DIR.slice(0, -1)}?ref=${head}`, { headers: g.headers, cache: "no-store" });
+      if (!r.ok && r.status !== 404) throw r.status;
+      const have = r.ok ? (await r.json()).map((f) => f.path) : [];
+      gone.filter((p) => have.includes(p)).forEach((p) => tree.push(file(p, null)));
+    }
+    tree.push({ path: "assets/js/data.js", mode: "100644", type: "blob", content: fileText() });
+    const old = await call(`commits/${head}`), made = await call("trees", { base_tree: old.tree.sha, tree });
+    const c = await call("commits", { message: "تحديث المحتوى والصور من لوحة التحكم", tree: made.sha, parents: [head] });
+    try { await call(`refs/heads/${g.branch}`, { sha: c.sha, force: false }, "PATCH"); } catch (s) { throw s === 422 ? 409 : s; }
+  }
+
   async function publish() {
-    const next = cleaned(), bad = problems(next);
+    const next = cleaned(), bad = problems(next), before = JSON.stringify(S);
     if (bad.length) return say(`أكملي ما يلي ثم انشري:<ul>${bad.map((x) => `<li>${x}</li>`).join("")}</ul>`, "bad");
     if (!cfg().token) { go("settings"); return say("اربطي اللوحة أولاً، ثم اضغطي «نشر التعديلات». تعديلاتك محفوظة."); }
     const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "جارٍ النشر…";
     try {
-      const g = api(), live = await readLive(g), box = {};
+      const g = api(), box = {};
+      const ref = await fetch(`${g.repo}/git/ref/heads/${encodeURIComponent(g.branch)}`, { headers: g.headers, cache: "no-store" });
+      if (!ref.ok) throw ref.status;
+      const headSha = (await ref.json()).object.sha, live = await readLive({ ...g, branch: headSha });
       try { new Function("window", fromB64(live.content))(box); } catch { /* unreadable file: publishing repairs it */ }
       if (box.SITE && JSON.stringify(box.SITE) !== liveRaw && !confirm("نُشرت نسخة أحدث من الموقع من جهاز آخر أو قبل قليل. إذا تابعتِ ستحلّ نسختك مكانها. متابعة النشر؟")) return;
-      const r = await fetch(`${g.repo}/contents/assets/js/data.js`, { method: "PUT", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ message: "تحديث المحتوى من لوحة التحكم", content: toB64(fileText()), branch: g.branch, sha: live.sha }) });
-      if (!r.ok) throw r.status;
-      liveRaw = JSON.stringify(next); S = normalize(next); base = JSON.stringify(S);
+      const was = refs(box.SITE), now = refs(next), add = [];
+      for (const p of now.filter((x) => !was.includes(x))) {
+        const blob = await P.get(p);
+        if (!blob) { const i = next.gallery.findIndex((x) => x.src === p), t = next.trainings.find((x) => x.photo === p); say(`لم تعد ${i >= 0 ? `الصورة رقم ${i + 1} في المعرض` : `صورة «${esc(t ? t.ar : "")}»`} محفوظة على هذا الجهاز. استبدليها أو أزيليها، ثم انشري.`, "bad"); return; }
+        add.push([p, blob]);
+      }
+      const gone = was.filter((p) => !now.includes(p));
+      if (add.length || gone.length) await commitAll(g, headSha, add, gone, (t) => { btn.textContent = t; });
+      else {
+        const r = await fetch(`${g.repo}/contents/assets/js/data.js`, { method: "PUT", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ message: "تحديث المحتوى من لوحة التحكم", content: toB64(fileText()), branch: g.branch, sha: live.sha }) });
+        if (!r.ok) throw r.status;
+      }
+      liveRaw = JSON.stringify(next); base = JSON.stringify(normalize(next));
+      if (JSON.stringify(S) !== before) { touched(); say("نُشرت التعديلات. ما غيّرتِه أثناء النشر لم يُنشر بعد، فاضغطي «نشر التعديلات» مرة أخرى.", "ok"); return; }
+      S = normalize(next);
       clearTimeout(saveT); store.del(DRAFT); store.del("zjAdminDraft"); render(true);
       say("نُشرت التعديلات. تظهر على الموقع خلال دقيقتين تقريباً.", "ok");
     } catch (s) { say(why(s), "bad"); }
@@ -465,8 +561,17 @@
     const d = store.get(DRAFT), old = store.get("zjAdminDraft");
     if (d && d.data && d.base === liveRaw) S = normalize(d.data);
     else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
-    render();
+    P.heal(); render(); tidyPhotos();
     if (pendingDraft && JSON.stringify(normalize(pendingDraft)) !== base) say(`لديكِ تعديلات قديمة لم تُنشر، وقد تغيّر الموقع بعدها.<br><button class="btn" type="button" id="restoreOld">استرجاعها</button> <button class="btn" type="button" id="dropOld">حذفها</button>`);
+  }
+
+  /* forget waiting photos that are on the site already, or that nothing uses any more */
+  async function tidyPhotos() {
+    const live = refs(window.SITE), used = [...refs(S), ...refs(pendingDraft)];
+    for (const k of await P.keys()) {
+      const age = Date.now() - parseInt((k.match(/u-([a-z0-9]+)-/) || [])[1], 36);
+      if ((live.includes(k) && age > 864e5) || (!used.includes(k) && age > 7 * 864e5)) await P.del(k);
+    }
   }
 
   /* ---------- login screen ---------- */
