@@ -56,20 +56,26 @@ window.SITE = {
 
   // الأرقام تظهر فقط بعد كتابتها (null = مخفي)
   stats: [
-    { label: "سنوات الخبرة", value: null, suffix: "+" },
-    { label: "تدريب وورشة", value: null, suffix: "+" },
-    { label: "متدرب ومتدربة", value: null, suffix: "+" },
-    { label: "جهة ومؤسسة", value: null, suffix: "" }
+    { label: "سنوات من الخبرة التدريبية", value: 9, prefix: "+" },
+    { label: "تدريباً وورشة عمل", value: 50 },
+    { label: "مشاركة تدريبية تقريباً", value: 1000 },
+    { label: "متدرباً بالمتوسط لكل تدريب", value: 20 }
   ],
 
-  // شعارات الجهات: { name: "...", logo: "assets/partners/x.svg" }
+  // المجالات التدريبية (تظهر في «من أنا»)
+  expertise: ["العمل الحر عبر منصة خمسات", "العمل الحر عبر منصة مستقل", "مهارات العمل الحر", "المساعدة الإدارية والتنفيذية والافتراضية", "إدارة المشاريع الصغيرة", "إعداد المدربين (TOT)", "المهارات الحياتية", "مهارات التواصل والتفاوض", "التأهيل لسوق العمل", "بناء الهوية المهنية"],
+
+  // الجهات: اسم الجهة كنص، أو { name: "...", logo: "assets/partners/x.svg" }
   partners: [],
 
   // آراء حقيقية فقط: { name, training, text, rating (1-5 أو null) }
   testimonials: [],
 
   // صور وفيديوهات التدريبات: { src: "assets/gallery/1.jpg", title, org, date, type: "image" | "video" }
-  gallery: [],
+  gallery: [
+    { src: "assets/gallery/negotiation-session.webp", title: "جلسة عن مهارات التفاوض" },
+    { src: "assets/gallery/mostaql-session.webp", title: "تدريب العمل الحر عبر منصة مستقل" }
+  ],
 
   tracks: [
     {

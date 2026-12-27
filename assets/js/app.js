@@ -270,11 +270,16 @@
   const stats = S.stats.filter((s) => s.value != null);
   if (stats.length) {
     const st = $("#stats"); st.hidden = false;
-    st.innerHTML = stats.map((s) => `<div><b data-count="${s.value}" data-suffix="${s.suffix || ""}">${s.value}${s.suffix || ""}</b><span>${esc(s.label)}</span></div>`).join("");
+    st.innerHTML = stats.map((s) => `<div><b dir="ltr" data-count="${s.value}" data-prefix="${esc(s.prefix || "")}" data-suffix="${esc(s.suffix || "")}">${esc(s.prefix || "")}${s.value}${esc(s.suffix || "")}</b><span>${esc(s.label)}</span></div>`).join("");
   }
   if (S.partners.length) {
     const p = $("#partners"); p.hidden = false;
-    $(".partners__row", p).innerHTML = S.partners.map((x) => `<img src="${esc(x.logo)}" alt="${esc(x.name)}" loading="lazy">`).join("");
+    $(".partners__row", p).innerHTML = S.partners.map((x) => (x.logo ? `<img src="${esc(x.logo)}" alt="${esc(x.name)}" loading="lazy">` : `<span>${esc(x.name || x)}</span>`)).join("");
+  }
+
+  if ((S.expertise || []).length) {
+    $("#expertise").hidden = false;
+    $(".expertise").innerHTML = S.expertise.map((x) => `<li>${esc(x)}</li>`).join("");
   }
 
   /* ---------------- CONSULTING ---------------- */
@@ -298,15 +303,36 @@
   /* ---------------- GALLERY ---------------- */
   const g = $("#galleryGrid");
   const igUrl = S.contact.instagram ? `https://www.instagram.com/${S.contact.instagram}/` : null;
-  g.innerHTML = S.gallery.map((x) => `<figure class="gallery__item">${x.type === "video"
-      ? `<video src="${esc(x.src)}" muted loop playsinline preload="metadata" aria-label="${esc(x.title || "")}"></video>`
-      : `<img src="${esc(x.src)}" alt="${esc([x.title, x.org].filter(Boolean).join(" — "))}" loading="lazy">`}</figure>`).join("") +
-    (igUrl ? `<a class="insta" href="${igUrl}" target="_blank" rel="noopener">
-      <div class="insta__copy"><b>لحظات من الجلسات، والأنشطة، والتطبيقات العملية</b>
+  const photos = (S.gallery || []).filter((x) => x && x.src);
+  // cells taken in a 4-column grid (tall photo = 1, wide = 2); the Instagram card fills what is left of the last row
+  const cells = photos.reduce((n, x) => n + (x.wide ? 2 : 1), 0), tall = photos.filter((x) => !x.wide).length;
+  g.style.setProperty("--fill4", (4 - (cells % 4)) % 4 || 4);
+  g.style.setProperty("--fill2", tall % 2 ? 1 : 2);
+  g.innerHTML = photos.map((x, i) => (x.type === "video"
+      ? `<figure class="gallery__item${x.wide ? " is-wide" : ""}"><video src="${esc(x.src)}" muted loop playsinline controls preload="metadata" aria-label="${esc(x.title || "")}"></video></figure>`
+      : `<button type="button" class="gallery__item${x.wide ? " is-wide" : ""}" data-photo="${i}"><img src="${esc(x.src)}" alt="${esc(x.title || "")}" loading="lazy" decoding="async"></button>`)).join("") +
+    (igUrl ? `<a class="insta${photos.length ? " insta--tile" : ""}" href="${igUrl}" target="_blank" rel="noopener">
+      <div class="insta__copy"><span class="insta__ig">${ICON.ig}</span><b>${photos.length ? "تابع على إنستغرام" : "لحظات من الجلسات، والأنشطة، والتطبيقات العملية"}</b>
       <p>أشارك يوميات التدريبات والمحتوى المهني على إنستغرام.</p>
-      <span class="insta__handle">@${esc(S.contact.instagram)}</span>
-      <span class="btn btn--light" style="align-self:flex-start">تابع على إنستغرام</span></div>
-      <div class="insta__art"><span class="insta__ig">${ICON.ig}</span><img src="assets/logo/mark-white.svg" alt=""></div></a>` : "");
+      <span class="insta__handle">@${esc(S.contact.instagram)}</span></div>
+      ${photos.length ? "" : `<div class="insta__art"><img src="assets/logo/mark-white.svg" alt=""></div>`}</a>` : "");
+  const pd = $("#photo"); let pi = 0;
+  const stills = photos.map((x, i) => i).filter((i) => photos[i].type !== "video");
+  function showPhoto(i) {
+    pi = i; const x = photos[i], im = $("#photoImg");
+    im.src = x.src; im.alt = x.title || ""; $("#photoCap").textContent = x.title || "";
+    $$("[data-photo-step]", pd).forEach((b) => (b.hidden = stills.length < 2));
+  }
+  const stepPhoto = (d) => showPhoto(stills[(stills.indexOf(pi) + d + stills.length) % stills.length]);
+  g.addEventListener("click", (e) => { const b = e.target.closest("[data-photo]"); if (b) { showPhoto(+b.dataset.photo); pd.showModal(); } });
+  pd.addEventListener("click", (e) => {
+    const st = e.target.closest("[data-photo-step]");
+    if (st) stepPhoto(+st.dataset.photoStep); else if (!e.target.closest("img")) pd.close();
+  });
+  pd.addEventListener("keydown", (e) => {
+    const fwd = EN ? "ArrowRight" : "ArrowLeft", back = EN ? "ArrowLeft" : "ArrowRight";
+    if (e.key === fwd) stepPhoto(1); if (e.key === back) stepPhoto(-1);
+  });
 
   /* ---------------- TESTIMONIALS ---------------- */
   if (S.testimonials.length) {
@@ -614,9 +640,9 @@
 
   /* ---------------- count up ---------------- */
   function countUp(el) {
-    const end = +el.dataset.count; const suf = el.dataset.suffix || "";
-    if (!hasGsap || reduce) { el.textContent = end + suf; return; }
-    const o = { v: 0 }; gsap.to(o, { v: end, duration: 1.4, ease: "power3.out", onUpdate: () => (el.textContent = Math.round(o.v) + suf) });
+    const end = +el.dataset.count; const suf = el.dataset.suffix || "", pre = el.dataset.prefix || "";
+    if (!hasGsap || reduce) { el.textContent = pre + end + suf; return; }
+    const o = { v: 0 }; gsap.to(o, { v: end, duration: 1.4, ease: "power3.out", onUpdate: () => (el.textContent = pre + Math.round(o.v) + suf) });
   }
 
   /* =========================================================

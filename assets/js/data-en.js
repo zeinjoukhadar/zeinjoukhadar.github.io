@@ -31,7 +31,8 @@ window.SITE_EN = {
     contactLead: "Let's work together on your skills and your career path."
   },
 
-  stats: ["Years of experience", "Trainings & workshops", "Trainees", "Organizations"],
+  stats: ["Years of training experience", "Trainings and workshops", "Training attendances, approximately", "Trainees per training on average"],
+  expertise: ["Freelancing on Khamsat", "Freelancing on Mostaql", "Freelancing skills", "Administrative, executive and virtual assistance", "Small project management", "Training of trainers (TOT)", "Life skills", "Communication and negotiation", "Career readiness", "Building a professional identity"],
 
   tracks: {
     freelance: "Practical training to start your freelance career: choose and price your services, win clients and run your work professionally.",

@@ -18,7 +18,7 @@
     const s = clone(o);
     s.pricing = s.pricing || { currency: "USD", rate: null };
     s.texts = s.texts || {}; s.contact = s.contact || {};
-    ["testimonials", "gallery", "partners", "faq", "stats"].forEach((k) => { s[k] = s[k] || []; });
+    ["testimonials", "gallery", "partners", "faq", "stats", "expertise"].forEach((k) => { s[k] = s[k] || []; });
     return s;
   };
   let liveRaw = JSON.stringify(window.SITE);      // what the site had when this page loaded
@@ -191,14 +191,19 @@
     group("الأسئلة الشائعة", S.faq.map((q, i) => `<div class="item"><div class="grid">${field("السؤال", `faq.${i}.0`, { wide: true })}${field("الجواب", `faq.${i}.1`, { type: "area", wide: true })}</div><button class="btn btn--danger" type="button" data-del="faq" data-i="${i}">حذف السؤال</button></div>`).join("") + `<div class="actions"><button class="btn" type="button" data-add="faq">إضافة سؤال</button></div>`) +
     group("نصوص أخرى", `<div class="grid">${field("الجملة الكبيرة تحت الشريط المتحرك", "texts.manifesto", { type: "area", wide: true })}${field("عنوان قسم التواصل", "texts.contactTitle", { wide: true })}${field("الجملة تحته", "texts.contactLead", { wide: true })}</div>`);
 
-  V.proof = () => head("الآراء والأرقام", "ما تتركينه فارغاً لا يظهر على الموقع.") + `
+  V.proof = () => head("الآراء والأرقام والصور", "ما تتركينه فارغاً لا يظهر على الموقع.") + `
     <section class="panel"><h2>آراء المتدربين</h2><p class="hint">أضيفي آراء حقيقية وافق أصحابها على نشرها. لجمعها أرسلي للمتدربين رابط «طلب رأي» فتصلك على واتساب.</p>
       ${S.testimonials.map((t, i) => `<div class="item"><div class="grid">${field("الاسم", `testimonials.${i}.name`)}${field("التدريب", `testimonials.${i}.training`)}
         ${field("الرأي", `testimonials.${i}.text`, { type: "area", wide: true })}
         <label class="f">التقييم<select data-rate="${i}">${[["", "بدون"], [5, "5 نجوم"], [4, "4 نجوم"], [3, "3 نجوم"], [2, "نجمتان"], [1, "نجمة"]].map(([k, l]) => `<option value="${k}" ${String(t.rating ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <button class="btn btn--danger" type="button" data-del="tst" data-i="${i}">حذف الرأي</button></div>`).join("")}
       <div class="actions"><button class="btn btn--main" type="button" data-add="tst">إضافة رأي</button><button class="btn" type="button" data-copy="${esc(BASE + "review/")}">نسخ رابط طلب الرأي</button></div></section>
-    <section class="panel"><h2>خبرتك بالأرقام</h2><p class="hint">اكتبي أرقاماً فعلية فقط.</p><div class="grid">${S.stats.map((s, i) => field(esc(s.label), `stats.${i}.value`, { type: "num" })).join("")}</div></section>`;
+    <section class="panel"><h2>خبرتك بالأرقام</h2><p class="hint">اكتبي أرقاماً فعلية فقط.</p><div class="grid">${S.stats.map((s, i) => field(esc(s.label), `stats.${i}.value`, { type: "num" })).join("")}</div></section>
+    <section class="panel"><h2>الجهات والمجالات</h2><div class="grid" style="margin-top:12px">
+      ${field("المجالات التدريبية", "expertise", { type: "lines", wide: true })}
+      ${S.partners.some((x) => typeof x !== "string") ? "" : field("جهات تعاونتِ معها", "partners", { type: "lines", wide: true, help: "كل سطر جهة. اكتبي فقط الجهات التي وافقت على ذكر اسمها." })}</div></section>
+    <section class="panel"><h2>صور التدريبات</h2><p class="hint">غيّري الوصف أو الترتيب، أو أزيلي صورة من الموقع. إضافة صور جديدة تتم عبر من يدير الموقع تقنياً.</p>
+      ${S.gallery.map((x, i) => `<div class="item shot"><img src="${esc(x.src)}" alt=""><div>${field("وصف الصورة", `gallery.${i}.title`)}<div class="actions"><button class="btn" type="button" data-shot="${i}" ${i ? "" : "disabled"}>تقديم</button><button class="btn btn--danger" type="button" data-del="shot" data-i="${i}">إزالة</button></div></div></div>`).join("") || `<p class="hint">لا توجد صور بعد.</p>`}</section>`;
   document.addEventListener("change", (e) => { const el = e.target.closest("[data-rate]"); if (el) { S.testimonials[+el.dataset.rate].rating = el.value ? +el.value : null; touched(); } });
 
   V.contact = () => head("التواصل والطلبات", "أين يجدك الزوار، وأين تصلك طلباتهم.") + `
@@ -250,7 +255,7 @@
 
   /* ---------- navigation ---------- */
   const I = { home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', trainings: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>', consulting: '<path d="M4 5h16v11H11l-4 4v-4H4z"/>', texts: '<path d="M5 6h14M5 11h14M5 16h8"/>', proof: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.600 9z"/>', contact: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 5 8-5"/>', guide: '<path d="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/>', settings: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const TABS = [["home", "الرئيسية"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "ربط النشر"]];
+  const TABS = [["home", "الرئيسية"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام والصور"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "ربط النشر"]];
   let tab = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   function render(keep) {
     const y = scrollY, opened = keep ? $$("#view details").map((d) => d.open) : null;
@@ -277,6 +282,7 @@
     else if (hit("[data-close-drawer]")) $("#drawer").close();
     else if ((b = hit("[data-lockall]"))) { const v = b.dataset.lockall === "1"; S.trainings.forEach((t) => { t.locked = v; }); touched(); render(true); toast(v ? "قُفل التسجيل في كل التدريبات" : "أُلغي القفل عن كل التدريبات"); }
     else if ((b = hit("[data-move]"))) { const j = cur + +b.dataset.move; [S.trainings[cur], S.trainings[j]] = [S.trainings[j], S.trainings[cur]]; touched(); cur = j; $("#drawerBody").innerHTML = drawerHTML(j); toast("تغيّر الترتيب"); }
+    else if ((b = hit("[data-shot]"))) { const i = +b.dataset.shot; [S.gallery[i - 1], S.gallery[i]] = [S.gallery[i], S.gallery[i - 1]]; touched(); render(true); }
     else if (hit("[data-dup]")) { const c = clone(S.trainings[cur]); c.id = "training-" + Date.now().toString(36); c.ar += " (نسخة)"; c.hidden = true; S.trainings.splice(cur + 1, 0, c); touched(); openDrawer(cur + 1); toast("هذه نسخة مخفية من التدريب"); }
     else if ((b = hit("[data-add]"))) {
       if (b.dataset.add === "training") { filter.q = filter.track = ""; S.trainings.push({ id: "training-" + Date.now().toString(36), track: S.tracks[0].id, ar: "تدريب جديد", en: "New training", about: "", audience: "", topics: [], outcomes: [], req: "", hours: 3, sessions: 1, group: 0, private: 0, status: "soon", date: null, hidden: true }); touched(); openDrawer(S.trainings.length - 1); return; }
@@ -286,8 +292,8 @@
     } else if ((b = hit("[data-del]"))) {
       const k = b.dataset.del, i = +b.dataset.i;
       if (k === "training") { if (confirm(`حذف «${S.trainings[cur].ar}»؟ يمكنك إخفاؤه بدلاً من حذفه.`)) { S.trainings.splice(cur, 1); touched(); $("#drawer").close(); toast("حُذف التدريب"); } return; }
-      if (!confirm(k === "faq" ? "حذف هذا السؤال؟" : "حذف هذا الرأي؟")) return;
-      (k === "faq" ? S.faq : S.testimonials).splice(i, 1); touched(); render(true);
+      if (!confirm({ faq: "حذف هذا السؤال؟", tst: "حذف هذا الرأي؟", shot: "إزالة هذه الصورة من الموقع؟" }[k])) return;
+      ({ faq: S.faq, tst: S.testimonials, shot: S.gallery })[k].splice(i, 1); touched(); render(true);
     } else if (hit("#restoreOld")) { S = normalize(pendingDraft); say(""); touched(); render(); toast("استرجعتِ تعديلاتك"); }
     else if (hit("#dropOld")) { store.del(DRAFT); store.del("zjAdminDraft"); say(""); }
     else if (hit("#printGuide")) print();

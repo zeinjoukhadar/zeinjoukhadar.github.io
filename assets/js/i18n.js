@@ -44,6 +44,7 @@
       S.corporate.steps = byIndex(S.corporate.steps, E.corporate && E.corporate.steps);
     }
     S.faq = byIndex(S.faq, E.faq);
+    S.expertise = byIndex(S.expertise, E.expertise);
   }
 
   /* ---------- interface dictionary ---------- */
@@ -99,7 +100,9 @@
     "تدريبات الشركات والمؤسسات": "Corporate & organizational training", "برامج تدريبية مخصصة لتطوير مهارات الموظفين وفرق العمل، يتم تصميمها وفق احتياجات المؤسسة وأهدافها.": "Custom training programs to develop employees and teams, designed around each organization's needs and goals.",
     "تتحدد التكلفة حسب عدد المشاركين، وعدد الساعات، والمحتوى المطلوب، ومكان التدريب، وطريقة التنفيذ.": "Cost depends on the number of participants, hours, content, location and delivery format.",
     "اطلب عرض سعر مخصص": "Request a custom quote", "آلية العمل": "How it works",
-    "من داخل التدريبات": "Inside the trainings", "لحظات من الجلسات، والأنشطة، والتطبيقات العملية": "Moments from sessions, activities and practice",
+    "من داخل التدريبات": "Inside the trainings", "المجالات التدريبية": "Training fields", "الصورة التالية": "Next photo", "الصورة السابقة": "Previous photo", "عرض الصورة": "View photo",
+    "جلسة عن مهارات التفاوض": "Negotiation skills session", "تدريب العمل الحر عبر منصة مستقل": "Freelancing on Mostaql training",
+    "نقاش ضمن مجموعات": "Group discussion", "جلسة عن توسّع نطاق العمل": "Session on scope creep", "مع المتدربين بعد التدريب": "With trainees after the training", "تطبيق عملي على الحواسيب": "Hands-on practice", "لحظات من الجلسات، والأنشطة، والتطبيقات العملية": "Moments from sessions, activities and practice",
     "أشارك يوميات التدريبات والمحتوى المهني على إنستغرام.": "I share training days and professional content on Instagram.", "تابع على إنستغرام": "Follow on Instagram",
     "آراء المتدربين": "What trainees say", "لم تجد جوابك؟": "Didn't find your answer?", "اسألني مباشرة": "Ask me directly",
     "جاهز للخطوة القادمة؟": "Ready for your next step?", "خلينا نشتغل سوا على تطوير مهاراتك وبناء مسارك المهني.": "Let's work together on your skills and your career path.",
@@ -164,7 +167,7 @@
     for (const [re, rep] of PATTERNS) if (re.test(k)) return k.replace(re, rep);
     return null;
   }
-  const ATTRS = ["placeholder", "aria-label", "title", "label"];
+  const ATTRS = ["placeholder", "aria-label", "title", "label", "alt"];
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) { const r = tr(root.nodeValue); if (r != null) root.nodeValue = r; return; }
