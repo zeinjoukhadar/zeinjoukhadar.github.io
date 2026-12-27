@@ -18,11 +18,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=block" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261229c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261230">
+<link rel="stylesheet" href="assets/css/select.css?v=20261230">
 <script>/* language: ?lang=en or the visitor's last choice */(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}var l=q;if(!l){try{l=localStorage.getItem('zjLang')}catch(e){}}if(q){try{localStorage.setItem('zjLang',q)}catch(e){}}l=l==='en'?'en':'ar';window.ZJ_LANG=l;if(l==='en'){var d=document.documentElement;d.lang='en';d.dir='ltr';d.classList.add('is-en');}})();</script>
 <script>document.documentElement.classList.add('js');
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
-if(!location.hash)window.scrollTo(0,0);
+// a refresh keeps the visitor where they were (saved by app.js); any other visit starts at the top
+(function(){var p=null,e;try{e=performance.getEntriesByType('navigation')[0];if(e&&(e.type==='reload'||e.type==='back_forward')&&!/[?&]embed=1/.test(location.search))p=JSON.parse(sessionStorage.getItem('zjPlace'))}catch(x){}
+if(!p){if(!location.hash)window.scrollTo(0,0);return}
+window.ZJ_PLACE=p;if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+if(p.y>40){var c=document.documentElement.classList;c.add('is-back');setTimeout(function(){c.remove('is-back')},1800)}})();
 // safety net: never leave the intro covering the page if a script fails to load
 setTimeout(function(){var i=document.getElementById('intro');if(i&&!window.gsap){i.remove();document.documentElement.style.overflow='';}},2500);
 setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();document.documentElement.style.overflow='';}},12000);</script>
@@ -503,12 +508,14 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>/* always load the newest prices and texts */document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
+<script src="assets/js/fresh.js?v=20261230"></script>
 <script>/* admin preview: show unpublished edits from admin.html */try{if(/[?&]preview=1/.test(location.search)){var d=localStorage.getItem('zjDraft');if(d)window.SITE=JSON.parse(d);}}catch(e){}</script>
-<script src="assets/js/logo-data.js?v=20261229c"></script>
-<script src="assets/js/data-en.js?v=20261229c"></script>
-<script src="assets/js/i18n.js?v=20261229c"></script>
-<script src="assets/js/price.js?v=20261229c"></script>
-<script src="assets/js/app.js?v=20261229c"></script>
+<script src="assets/js/logo-data.js?v=20261230"></script>
+<script src="assets/js/data-en.js?v=20261230"></script>
+<script src="assets/js/i18n.js?v=20261230"></script>
+<script src="assets/js/price.js?v=20261230"></script>
+<script src="assets/js/select.js?v=20261230"></script>
+<script src="assets/js/app.js?v=20261230"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",

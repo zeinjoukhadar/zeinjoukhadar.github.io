@@ -1363,3 +1363,7 @@ html.is-en .sec-head > .en,html.is-en .about__vm h3 span,html.is-en .about__valu
 .sheet__cover--photo img{position:static;transform:none;opacity:1;width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
 .sheet:has(.sheet__cover--photo) .sheet__close{background:rgba(2,10,36,.68);color:#fff}
 html:not(.is-en) .sheet__hero .en{text-align:right}
+
+/* after a refresh: no logo animation, and nothing is painted until the page is back in place */
+html.is-back .intro{display:none}
+html.is-back body{visibility:hidden}

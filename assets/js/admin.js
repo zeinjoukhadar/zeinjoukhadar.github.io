@@ -352,11 +352,11 @@
       <li><h2>أضيفي تدريباً جديداً</h2><ol><li>من «التدريبات» اضغطي «إضافة تدريب» واملئي الاسم والسعر والنصوص.</li><li>يكون التدريب مخفياً في البداية. عندما يجهز، أزيلي علامة «إخفاء التدريب من الموقع» من «خيارات».</li></ol></li>
       <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب اسمه ورأيه ويختار عدد النجوم، ثم يصلك التقييم على واتساب.</li><li>تأكدي أن الرسالة فيها «الموافقة على النشر: نعم».</li><li>من «الآراء والأرقام والصور» اضغطي «إضافة رأي»، وانسخي الاسم والرأي وعدد النجوم.</li><li>انشري التعديلات. لا يظهر أي رأي على الموقع قبل أن تنشريه بنفسك.</li></ol><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
       <li><h2>أضيفي صوراً أو استبدليها</h2><ol><li><b>صور المعرض:</b> من «الآراء والأرقام والصور» اضغطي «إضافة صور»، واختاري صورة أو أكثر من جوالك أو جهازك، ثم اكتبي وصفاً لكل صورة.</li><li><b>للتغيير:</b> اضغطي «استبدال» بجانب الصورة، أو «تقديم» لتغيير ترتيبها، أو «إزالة».</li><li><b>صورة لتدريب محدد:</b> من «التدريبات» اضغطي «تعديل» ثم «إضافة صورة». تظهر داخل تفاصيل التدريب.</li><li>عايني ثم انشري. تُرفع الصور عند النشر فقط.</li></ol><p style="margin-top:8px">خذي موافقة الأشخاص الظاهرين قبل النشر. إزالة الصورة تخفيها عن الموقع، لكن نسخة منها تبقى في سجل GitHub العام.</p><button class="btn" type="button" data-go="proof">فتح الصور</button></li>
-      <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». يظهر التحديث للجميع خلال دقيقتين تقريباً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
+      <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». ترينه على جهازك فوراً، ويصل إلى باقي الزوار خلال أقل من دقيقة عادةً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
     </ol>
     <div style="height:16px"></div>
     <section class="panel"><h2 style="margin-bottom:14px">أسئلة سريعة</h2><dl class="qa">
-      <dt>نشرت ولم يتغير الموقع؟</dt><dd>انتظري دقيقتين ثم حدّثي صفحة الموقع.</dd>
+      <dt>نشرت ولم يتغير الموقع؟</dt><dd>على جهازك يظهر التعديل فوراً. على الأجهزة الأخرى انتظري دقيقة ثم حدّثي الصفحة.</dd>
       <dt>ظهرت رسالة أن المفتاح غير صالح؟</dt><dd>انتهت مدته. أنشئي مفتاحاً جديداً كما في الخطوة الأولى.</dd>
       <dt>نسيت كلمة السر؟</dt><dd>من شاشة الدخول اضغطي «نسيت كلمة السر»، والصقي مفتاح النشر، ثم اختاري كلمة جديدة. إذا ضاع المفتاح أيضاً، أنشئي مفتاحاً جديداً من حسابك على GitHub.</dd>
       <dt>أخطأت في تعديل؟</dt><dd>قبل النشر اضغطي «تجاهل التعديلات» لتعودي إلى آخر نسخة منشورة.</dd>
@@ -453,7 +453,7 @@
   }
 
   /* ---------- publishing ---------- */
-  const fileText = () => `/* محتوى الموقع. يُعدَّل من لوحة التحكم admin.html */\nwindow.SITE = ${JSON.stringify(cleaned(), null, 2)};\n`;
+  const fileText = (site = cleaned()) => `/* محتوى الموقع. يُعدَّل من لوحة التحكم admin.html */\nwindow.SITE = ${JSON.stringify(site, null, 2)};\n`;
   const toB64 = (str) => { let bin = ""; new TextEncoder().encode(str).forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
   const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
   const api = () => {
@@ -494,13 +494,13 @@
     e.preventDefault();
     const bad = pwProblem($("#p1").value, $("#p2").value); if (bad) return say(bad, "bad");
     const b = $("#savePw"), had = !!LOCK; b.disabled = true; b.textContent = "جارٍ الحفظ…";
-    try { await setPassword($("#p1").value); render(); $("#logoutBtn").hidden = false; say(`${had ? "تغيّرت" : "عُيّنت"} كلمة السر. تعمل على هذا الجهاز الآن، وعلى باقي الأجهزة خلال دقيقتين تقريباً.`, "ok"); }
+    try { await setPassword($("#p1").value); render(); $("#logoutBtn").hidden = false; say(`${had ? "تغيّرت" : "عُيّنت"} كلمة السر. تعمل على هذا الجهاز الآن، وعلى باقي الأجهزة خلال أقل من دقيقة عادةً.`, "ok"); }
     catch (s) { render(); say(why(s), "bad"); }
   });
 
   const blob64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
   /* photos and texts go up together in one commit, so the site never shows a text whose photo is missing */
-  async function commitAll(g, head, add, gone, step) {
+  async function commitAll(g, head, add, gone, text, step) {
     const call = async (path, body, method = "POST") => {
       const r = await fetch(`${g.repo}/git/${path}`, { method: body ? method : "GET", headers: { ...g.headers, ...(body ? { "Content-Type": "application/json" } : {}) }, cache: "no-store", body: body && JSON.stringify(body) });
       if (!r.ok) throw r.status; return r.json();
@@ -514,10 +514,21 @@
       const have = r.ok ? (await r.json()).map((f) => f.path) : [];
       gone.filter((p) => have.includes(p)).forEach((p) => tree.push(file(p, null)));
     }
-    tree.push({ path: "assets/js/data.js", mode: "100644", type: "blob", content: fileText() });
+    tree.push({ path: "assets/js/data.js", mode: "100644", type: "blob", content: text });
     const old = await call(`commits/${head}`), made = await call("trees", { base_tree: old.tree.sha, tree });
     const c = await call("commits", { message: "تحديث المحتوى والصور من لوحة التحكم", tree: made.sha, parents: [head] });
     try { await call(`refs/heads/${g.branch}`, { sha: c.sha, force: false }, "PATCH"); } catch (s) { throw s === 422 ? 409 : s; }
+  }
+
+  /* tells her the moment the edits have reached everyone */
+  async function watchLive(sent) {
+    const t0 = Date.now(), tell = (t) => { const n = $("#liveNote"); if (n) n.textContent = t; };
+    while (liveRaw === sent || Date.now() - t0 < 1000) {
+      await new Promise((r) => setTimeout(r, 4000));
+      if (liveRaw !== sent) return;
+      try { if ((await ZJ_LIVE.published()) === sent) { tell("وصلت إلى كل الزوار."); toast("وصلت التعديلات إلى كل الزوار"); return; } } catch { /* try again */ }
+      if (Date.now() - t0 > 180000) { tell("تأخر وصولها إلى باقي الزوار أكثر من المعتاد. إذا لم تظهر بعد عشر دقائق، انشري مرة أخرى."); return; }
+    }
   }
 
   async function publish() {
@@ -539,16 +550,18 @@
         add.push([p, blob]);
       }
       const gone = was.filter((p) => !now.includes(p));
-      if (add.length || gone.length) await commitAll(g, headSha, add, gone, (t) => { btn.textContent = t; });
+      if (add.length || gone.length) await commitAll(g, headSha, add, gone, fileText(next), (t) => { btn.textContent = t; });
       else {
-        const r = await fetch(`${g.repo}/contents/assets/js/data.js`, { method: "PUT", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ message: "تحديث المحتوى من لوحة التحكم", content: toB64(fileText()), branch: g.branch, sha: live.sha }) });
+        const r = await fetch(`${g.repo}/contents/assets/js/data.js`, { method: "PUT", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ message: "تحديث المحتوى من لوحة التحكم", content: toB64(fileText(next)), branch: g.branch, sha: live.sha }) });
         if (!r.ok) throw r.status;
       }
-      liveRaw = JSON.stringify(next); base = JSON.stringify(normalize(next));
+      const sent = JSON.stringify(next);
+      ZJ_LIVE.save(box.SITE ? JSON.stringify(box.SITE) : liveRaw, sent); watchLive(sent);
+      liveRaw = sent; base = JSON.stringify(normalize(next));
       if (JSON.stringify(S) !== before) { touched(); say("نُشرت التعديلات. ما غيّرتِه أثناء النشر لم يُنشر بعد، فاضغطي «نشر التعديلات» مرة أخرى.", "ok"); return; }
       S = normalize(next);
       clearTimeout(saveT); store.del(DRAFT); store.del("zjAdminDraft"); render(true);
-      say("نُشرت التعديلات. تظهر على الموقع خلال دقيقتين تقريباً.", "ok");
+      say(`نُشرت التعديلات، وترينها على هذا الجهاز الآن. <span id="liveNote">نرسلها إلى باقي الزوار…</span> <a href="${esc(BASE)}" target="_blank" rel="noopener">فتح الموقع</a>`, "ok");
     } catch (s) { say(why(s), "bad"); }
     finally { btn.textContent = "نشر التعديلات"; refreshState(); }
   }
@@ -561,8 +574,21 @@
     const d = store.get(DRAFT), old = store.get("zjAdminDraft");
     if (d && d.data && d.base === liveRaw) S = normalize(d.data);
     else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
-    P.heal(); render(); tidyPhotos();
+    P.heal(); render(); tidyPhotos(); backToPlace();
     if (pendingDraft && JSON.stringify(normalize(pendingDraft)) !== base) say(`لديكِ تعديلات قديمة لم تُنشر، وقد تغيّر الموقع بعدها.<br><button class="btn" type="button" id="restoreOld">استرجاعها</button> <button class="btn" type="button" id="dropOld">حذفها</button>`);
+  }
+
+  /* a refresh keeps the same page, the same height and the open training */
+  function backToPlace() {
+    let p = null; try { p = JSON.parse(sessionStorage.getItem("zjAdmPlace")); } catch { /* storage blocked */ }
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (p && nav && nav.type === "reload" && p.tab === tab) {
+      if (tab === "trainings" && p.filter) { Object.assign(filter, p.filter); render(); }
+      $$("#view details").forEach((d, i) => { if (p.open[i] != null) d.open = !!p.open[i]; });
+      const go = () => scrollTo({ top: p.y, behavior: "instant" }); go(); if (document.fonts) document.fonts.ready.then(go);
+      const i = p.training ? S.trainings.findIndex((t) => t.id === p.training) : -1; if (i >= 0) { openDrawer(i); $("#drawer").scrollTop = p.dy; }
+    }
+    addEventListener("pagehide", () => { try { sessionStorage.setItem("zjAdmPlace", JSON.stringify({ tab, y: scrollY, filter, open: $$("#view details").map((d) => +d.open), training: cur >= 0 ? S.trainings[cur].id : null, dy: $("#drawer").scrollTop })); } catch { /* storage blocked */ } });
   }
 
   /* forget waiting photos that are on the site already, or that nothing uses any more */

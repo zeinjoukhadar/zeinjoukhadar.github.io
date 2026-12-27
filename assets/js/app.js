@@ -88,10 +88,18 @@
 
   /* ---------------- CATALOG ---------------- */
   const state = { track: "all", q: "", price: "group", sort: "default", view: "cards" };
+  const PLACE = window.ZJ_PLACE || null;           // set in index.html when the page was refreshed
+  if (PLACE && PLACE.state) {
+    const p = PLACE.state, has = (sel, v) => !!$$(sel).find((x) => Object.values(x.dataset).includes(v) || x.value === v);
+    if (trackById[p.track]) state.track = p.track;
+    if (typeof p.q === "string") $("#search").value = state.q = p.q;
+    if (has("#sort option", p.sort)) $("#sort").value = state.sort = p.sort;
+    ["price", "view"].forEach((k) => { if (!has(`.seg__btn[data-${k}]`, p[k])) return; state[k] = p[k]; $$(`.seg__btn[data-${k}]`).forEach((x) => { const on = x.dataset[k] === p[k]; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", String(on)); }); });
+  }
   const chips = $("#trackChips");
   [{ id: "all", ar: "الكل" }, ...S.tracks].forEach((t) => {
     const n = t.id === "all" ? visible.length : visible.filter((x) => x.track === t.id).length;
-    chips.append(h(`<button type="button" class="chip" data-track="${t.id}" aria-pressed="${t.id === "all"}">${esc(t.ar)} <small>${n}</small></button>`));
+    chips.append(h(`<button type="button" class="chip" data-track="${t.id}" aria-pressed="${t.id === state.track}">${esc(t.ar)} <small>${n}</small></button>`));
   });
 
   const ctaLabel = (t) => (t.status === "open" && t.date ? "احجز مقعدك" : t.status === "full" || t.status === "done" ? "اطلب تدريباً خاصاً" : "سجّل اهتمامك");
@@ -191,12 +199,13 @@
   });
 
   /* dashboard preview: photos that are not published yet are read from this browser */
-  if (/[?&]preview=1/.test(location.search)) { const s = document.createElement("script"); s.src = "assets/js/photo-store.js"; s.onload = () => window.ZJ_PHOTOS.heal(); document.head.append(s); }
+  if (/[?&]preview=1/.test(location.search) || (window.ZJ_LIVE && ZJ_LIVE.local)) { const s = document.createElement("script"); s.src = "assets/js/photo-store.js"; s.onload = () => window.ZJ_PHOTOS.heal(); document.head.append(s); }
 
   /* ---------------- SHEET (details dialog) ---------------- */
   const sheet = $("#sheet"), sheetBody = $("#sheetBody");
   function openSheet(id) {
     const t = visible.find((x) => x.id === id); if (!t) return;
+    sheet.dataset.shown = id;
     const tr = trackById[t.track]; const st = STATUS[t.status] || STATUS.soon;
     const groupBtn = t.locked
       ? `<button class="btn btn--ghost" type="button" disabled>${LOCK}التسجيل مغلق حالياً</button>`
@@ -762,6 +771,7 @@
      INTRO
      ========================================================= */
   let introDone = false;
+  const BACK = !!(PLACE && PLACE.y > 40);
   const intro = $("#intro");
   const finishIntro = () => {
     if (introDone) { heroEnter(); return; } introDone = true;
@@ -774,16 +784,18 @@
     if (entered) return; entered = true;
     $$(".hero__facts [data-count]").forEach(countUp);
     if (!hasGsap || reduce) return;
+    if (!BACK) {
     gsap.from(".hero__title .ln > span", { yPercent: 110, duration: 1, stagger: .09, ease: "power4.out" });
     gsap.from([".hero__role", ".hero__lead", ".hero__facts", ".hero__actions"], { y: 24, opacity: 0, duration: .8, stagger: .08, delay: .25, ease: "power3.out" });
     gsap.from(".hero__curtain-copy", { y: 40, opacity: 0, duration: 1, delay: .3, ease: "power3.out" });
     gsap.fromTo("#nav", { opacity: 0 }, { opacity: 1, duration: .9, delay: .2, ease: "power2.out", clearProps: "opacity,transform" });
+    }
     ZJ.introDone = true;
     if (ZJ.enter) ZJ.enter();
     document.dispatchEvent(new Event("zj:intro-done"));
   }
   async function runIntro() {
-    if (reduce || !hasGsap || EMBED) return finishIntro();
+    if (reduce || !hasGsap || EMBED || BACK) return finishIntro();
     document.documentElement.style.overflow = "hidden";
     const seen = (() => { try { return sessionStorage.getItem("zjIntro"); } catch { return null; } })();
     const svg = $(".intro__logo", intro);
@@ -831,6 +843,30 @@
   const mt = $("[data-words]");
   mt.innerHTML = mt.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span> `).join("");
   const words = $$(".w", mt);
+
+  /* the visitor's place: saved while they move, used again after a refresh */
+  if (!EMBED) (function place() {
+    const parts = $$("main section, footer"), extra = () => $$("main details");
+    const pick = (sel, k) => { const b = $(sel + ' [aria-selected="true"]'); return b && b.dataset[k]; };
+    const save = () => {
+      let i = -1; parts.forEach((el, n) => { if (el.offsetHeight && el.getBoundingClientRect().top <= innerHeight * .3) i = n; });
+      const v = { y: Math.round(scrollY), i, off: i < 0 ? 0 : Math.round(-parts[i].getBoundingClientRect().top), w: innerWidth, state, form: pick(".booking__tabs", "form"), fmt: pick(".formats__switch", "fmt"), open: extra().map((d) => +d.open), sheet: sheet.open ? sheet.dataset.shown : null };
+      try { sessionStorage.setItem("zjPlace", JSON.stringify(v)); } catch { /* storage blocked: the page starts at the top */ }
+    };
+    let t = 0; addEventListener("scroll", () => { if (!t) t = setTimeout(() => { t = 0; if (!document.documentElement.classList.contains("is-back")) save(); }, 250); }, { passive: true });
+    addEventListener("pagehide", save); document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+    if (!PLACE) return;
+    const press = (sel, k, v) => { const b = v && $$(sel + " [role=tab]").find((x) => x.dataset[k] === v); if (b && b.getAttribute("aria-selected") !== "true") b.click(); };
+    press(".booking__tabs", "form", PLACE.form); press(".formats__switch", "fmt", PLACE.fmt);
+    extra().forEach((d, n) => { if (PLACE.open && PLACE.open[n]) d.open = true; });
+    if (BACK) {
+      let own = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => addEventListener(n, () => { own = true; }, { passive: true, once: true }));
+      const go = () => { if (own) return; const el = parts[PLACE.i], same = Math.abs(innerWidth - PLACE.w) < 2; scrollTo({ top: el && el.offsetHeight ? el.getBoundingClientRect().top + scrollY + (same ? PLACE.off : Math.min(PLACE.off, el.offsetHeight * .8)) : PLACE.y, behavior: "instant" }); };
+      go(); document.documentElement.classList.remove("is-back");
+      if (document.fonts) document.fonts.ready.then(go); addEventListener("load", () => { go(); setTimeout(go, 120); });
+    }
+    if (PLACE.sheet) openSheet(PLACE.sheet);
+  })();
 
   // fade-in as things come into view. Only what sits below the screen is hidden,
   // so a reload, a jump to a link or a failed script can never leave content invisible.

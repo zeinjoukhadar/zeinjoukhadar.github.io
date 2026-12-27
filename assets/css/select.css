@@ -1,0 +1,28 @@
+/* Drop-down lists: the closed field and the list that opens (select.js) */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231164FD' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-size:18px!important;background-position:left 14px center!important;padding-inline-end:40px!important}
+[dir=ltr] select,html.is-en select{background-position:right 14px center!important}
+select:hover{border-color:var(--blue)!important}
+select.is-open{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(17,100,253,.16)}
+.zlist{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid rgba(7,27,80,.1);border-radius:18px;background:#fff;color:#071B50;font-family:"Alexandria",system-ui,Tahoma,sans-serif;font-size:15px;line-height:1.5;text-align:start;
+  box-shadow:0 24px 60px -18px rgba(7,27,80,.42);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(7,27,80,.28) transparent;animation:zlist .18s cubic-bezier(.22,1,.36,1)}
+.zlist.is-up{--from:6px}
+.zlist:focus{outline:none}
+@keyframes zlist{from{opacity:0;transform:translateY(var(--from,-6px))}}
+.zlist__g{padding:12px 14px 6px;font-size:13px;font-weight:600;color:#1164FD}
+[role=group] + [role=group] > .zlist__g{margin-top:6px;border-top:1px solid rgba(7,27,80,.1)}
+.zlist__o{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:500}
+.zlist__o span{flex:1;min-width:0;overflow-wrap:anywhere}
+.zlist__o svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.zlist__o.is-at{background:#EAF1FF}
+.zlist__o[aria-selected=true]{background:#071B50;color:#fff}
+.zlist__o[aria-selected=true].is-at{background:#1164FD}
+.zlist__o[aria-selected=true] svg{visibility:visible}
+.zlist__o[aria-disabled=true]{color:#7A85A6;cursor:not-allowed;background:none}
+/* registration states in the dashboard keep their colours */
+.zlist--st .zlist__o::before{content:"";flex:0 0 9px;height:9px;border-radius:50%;background:#7FAAFF}
+.zlist--st [data-v=open]::before{background:#1E9E55}
+.zlist--st [data-v=locked]::before,.zlist--st [data-v=full]::before{background:#E08A1E}
+.zlist--st [data-v=done]::before{background:#9AA5C4}
+@media (prefers-reduced-motion:reduce){.zlist{animation:none}}

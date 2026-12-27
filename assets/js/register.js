@@ -49,6 +49,12 @@
   const q = new URLSearchParams(location.search);
   const type = q.get("type");
   if (["training", "consult", "corporate"].includes(type)) select(type);
+  /* a refresh keeps the chosen form open */
+  try {
+    const nav = performance.getEntriesByType("navigation")[0], was = sessionStorage.getItem("zjRegForm");
+    if (nav && nav.type === "reload" && btns.some((b) => b.dataset.form === was)) select(was);
+    addEventListener("pagehide", () => sessionStorage.setItem("zjRegForm", (btns.find((b) => b.getAttribute("aria-selected") === "true") || btns[0]).dataset.form));
+  } catch { /* storage blocked */ }
   if (q.get("training")) {
     const t = visible.find((x) => x.id === q.get("training"));
     if (t) {
