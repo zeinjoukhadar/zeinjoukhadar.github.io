@@ -9,9 +9,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=block" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css?v=20261228d">
+<link rel="stylesheet" href="assets/css/admin.css?v=20261229">
 </head>
-<body>
+<body class="is-locked">
+<section class="gate" id="gate" aria-labelledby="gateTitle">
+  <div class="gate__box">
+    <img src="assets/logo/logo-stacked.svg" alt="Zein Joukhadar" width="120" height="123">
+    <h1 id="gateTitle">لوحة التحكم</h1>
+    <p class="gate__msg" id="gateMsg" role="alert">جارٍ التحميل…</p>
+    <form id="loginForm" hidden>
+      <input type="text" name="username" value="zein" autocomplete="username" hidden>
+      <label class="f">كلمة السر<input type="password" id="pw" dir="ltr" autocomplete="current-password" required></label>
+      <button class="btn btn--main" type="submit">دخول</button>
+      <button class="gate__link" type="button" id="showReset">نسيت كلمة السر</button>
+    </form>
+    <form id="resetForm" hidden>
+      <p class="hint">أثبتي أنك صاحبة الموقع بمفتاح النشر، ثم اختاري كلمة سر جديدة.</p>
+      <label class="f">مفتاح النشر<input type="password" id="rKey" dir="ltr" autocomplete="off" required placeholder="github_pat_..."></label>
+      <label class="f">كلمة السر الجديدة<input type="password" id="r1" dir="ltr" autocomplete="new-password" minlength="10" required><small>10 أحرف على الأقل.</small></label>
+      <label class="f">تأكيد كلمة السر<input type="password" id="r2" dir="ltr" autocomplete="new-password" required></label>
+      <button class="btn btn--main" type="submit">حفظ والدخول</button>
+      <button class="gate__link" type="button" id="showLogin">رجوع</button>
+    </form>
+    <a class="gate__link" href="./">العودة إلى الموقع</a>
+  </div>
+</section>
 <header class="top">
   <img class="top__logo" src="assets/logo/logo-horizontal.svg" alt="Zein Joukhadar" width="130" height="40">
   <p class="state" id="state" role="status"><i></i><span></span></p>
@@ -19,6 +41,7 @@
     <button class="btn btn--quiet" type="button" id="discardBtn" hidden>تجاهل التعديلات</button>
     <button class="btn btn--line" type="button" id="previewBtn">معاينة</button>
     <button class="btn btn--main" type="button" id="publishBtn">نشر التعديلات</button>
+    <button class="btn btn--line" type="button" id="logoutBtn" hidden>خروج</button>
   </div>
 </header>
 <div class="layout">
@@ -45,7 +68,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="assets/js/price.js?v=20261228d"></script>
-<script src="assets/js/admin.js?v=20261228d"></script>
+<script>document.write('<script src="assets/js/admin-lock.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
+<script src="assets/js/price.js?v=20261229"></script>
+<script src="assets/js/admin.js?v=20261229"></script>
 </body>
 </html>

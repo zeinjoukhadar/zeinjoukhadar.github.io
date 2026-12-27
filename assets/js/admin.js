@@ -44,7 +44,8 @@
     $("#discardBtn").hidden = !d;
     $("#publishBtn").disabled = !d;
   }
-  addEventListener("beforeunload", (e) => { if (isDirty()) { store.set(DRAFT, { base: liveRaw, data: S }); e.preventDefault(); } });
+  let leaving = false;
+  addEventListener("beforeunload", (e) => { if (!leaving && isDirty()) { store.set(DRAFT, { base: liveRaw, data: S }); e.preventDefault(); } });
 
   let toastT = 0;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2400); }
@@ -115,7 +116,7 @@
     const shown = S.trainings.filter((t) => !t.hidden);
     const link = (n, u) => `<div class="link"><b>${n}</b><code>${esc(u)}</code><button class="btn" type="button" data-copy="${esc(u)}">نسخ</button></div>`;
     return head("أهلاً زين", "من هنا تعدّلين محتوى موقعك. عدّلي ما تريدين، عاينيه، ثم انشريه.") +
-      (cfg().token ? "" : `<section class="panel"><h2>خطوة أولى قبل النشر</h2><p class="hint">اربطي اللوحة بحسابك على GitHub مرة واحدة على هذا الجهاز، وبعدها يعمل زر «نشر التعديلات».</p><button class="btn btn--main" type="button" data-go="settings">ربط اللوحة</button></section><div style="height:16px"></div>`) +
+      (TOKEN ? (LOCK ? "" : `<section class="panel"><h2>احمي اللوحة بكلمة سر</h2><p class="hint">حالياً يستطيع أي شخص يعرف الرابط أن يفتح اللوحة، لكنه لا يستطيع النشر.</p><button class="btn btn--main" type="button" data-go="settings">تعيين كلمة السر</button></section><div style="height:16px"></div>`) : `<section class="panel"><h2>خطوة أولى قبل النشر</h2><p class="hint">اربطي اللوحة بحسابك على GitHub مرة واحدة على هذا الجهاز، وبعدها يعمل زر «نشر التعديلات».</p><button class="btn btn--main" type="button" data-go="settings">ربط اللوحة</button></section><div style="height:16px"></div>`) +
       `<div class="facts"><div><b>${shown.length}</b><span>تدريباً على الموقع</span></div><div><b>${shown.filter((t) => stateOf(t) === "open").length}</b><span>التسجيل مفتوح</span></div><div><b>${S.testimonials.length}</b><span>آراء متدربين</span></div></div>
       <section class="panel"><h2>روابط للمشاركة</h2><p class="hint">انسخي الرابط وأرسليه، أو ضعيه في البايو على إنستغرام.</p>
         ${link("الموقع", BASE)}${link("صفحة التسجيل", BASE + "register/")}${link("حجز استشارة", BASE + "register/?type=consult")}${link("طلب رأي من متدرب", BASE + "review/")}</section>
@@ -215,16 +216,65 @@
     ${group("حفظ الطلبات في جدول Google تلقائياً (اختياري)", `<p class="hint" style="margin-bottom:14px">بهذه الطريقة يُحفظ كل طلب في جدول ويصلك بريد، دون أي خطوة إضافية من الزائر. خطوات الإعداد مكتوبة في ملف <a href="https://github.com/${esc(cfg().owner)}/${esc(cfg().repo)}/blob/${esc(cfg().branch)}/tools/google-apps-script.gs" target="_blank" rel="noopener">google-apps-script.gs</a>.</p><div class="grid">${field("رابط الاستقبال", "contact.formEndpoint", { type: "null", ltr: true, wide: true, ph: "https://script.google.com/macros/s/.../exec" })}</div>`)}`;
 
   /* ---------- GitHub connection ---------- */
+  let TOKEN = "";                                  // the publishing key, in memory only
+  const OLD_REPO = "zeinhjoukhadar.github.io";     // the repository's name before it was corrected
   function cfg() {
     const saved = store.get(CFG) || {}, gh = location.hostname.endsWith(".github.io");
-    return { owner: saved.owner || (gh ? location.hostname.split(".")[0] : "zeinjoukhadar"), repo: saved.repo || (gh ? BASE.split("/")[3] || location.hostname : "zeinjoukhadar.github.io"), branch: saved.branch || "main", token: saved.token || "" };
+    const repo = saved.repo && saved.repo !== OLD_REPO ? saved.repo : gh ? BASE.split("/")[3] || location.hostname : "zeinjoukhadar.github.io";
+    return { owner: saved.owner || (gh ? location.hostname.split(".")[0] : "zeinjoukhadar"), repo, branch: saved.branch || "main", token: TOKEN };
   }
+
+  /* ---------- password ----------
+     The site is static, so the password cannot live on a server. The repository holds a salted, slow hash that
+     the login screen checks, and the publishing key is stored on this device encrypted with the password. */
+  const LOCK_FILE = "assets/js/admin-lock.js", ROUNDS = 600000, MIN = 10;
+  const b64 = (u8) => btoa(String.fromCharCode(...u8)), un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  const session = { get() { try { return sessionStorage.getItem("zjKey"); } catch { return null; } }, set(v) { try { sessionStorage.setItem("zjKey", v); } catch { /* blocked */ } }, del() { try { sessionStorage.removeItem("zjKey"); } catch { /* blocked */ } } };
+  let LOCK = [window.ZJ_LOCK, store.get("zjLock")].filter((x) => x && x.hash).sort((x, y) => y.at - x.at)[0] || null;
+  let BOX = null;                                  // the encryption key made from the password
+  async function derive(pw, lock) {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: un64(lock.salt), iterations: lock.n }, k, 512));
+    return { hash: b64(bits.slice(0, 32)), raw: bits.slice(32) };
+  }
+  async function useBox(raw) { BOX = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]); session.set(LOCK.at + ":" + b64(raw)); }
+  async function saveToken(t) {
+    TOKEN = t;
+    const c = store.get(CFG) || {}; delete c.token; delete c.enc;
+    if (t && LOCK) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      c.enc = { at: LOCK.at, iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, BOX, new TextEncoder().encode(t)))) };
+    } else if (t) c.token = t;
+    store.set(CFG, c);
+  }
+  async function loadToken() {
+    const c = store.get(CFG) || {};
+    if (!LOCK) { TOKEN = c.token || ""; return; }
+    if (c.enc && c.enc.at === LOCK.at) { try { TOKEN = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(c.enc.iv) }, BOX, un64(c.enc.ct))); } catch { TOKEN = ""; } }
+    else if (c.token) await saveToken(c.token);
+  }
+  async function setPassword(pw) {
+    const lock = { at: Date.now(), n: ROUNDS, salt: b64(crypto.getRandomValues(new Uint8Array(16))) };
+    const d = await derive(pw, lock); lock.hash = d.hash;
+    await putFile(LOCK_FILE, `/* Dashboard password check. Written by the dashboard itself; holds no password, only a salted one-way hash. */\nwindow.ZJ_LOCK = ${JSON.stringify(lock)};\n`, "تحديث كلمة سر لوحة التحكم");
+    LOCK = lock; store.set("zjLock", lock); await useBox(d.raw); await saveToken(TOKEN);
+  }
+  const pwProblem = (p1, p2) => (p1.length < MIN ? `اختاري كلمة سر من ${MIN} أحرف على الأقل.` : p1 !== p2 ? "كلمتا السر غير متطابقتين." : "");
+
+  const NEW_KEY = () => `https://github.com/settings/personal-access-tokens/new?name=Zein+dashboard&target_name=${encodeURIComponent(cfg().owner)}&expires_in=365&contents=write`;
+  const NEW_CLASSIC = "https://github.com/settings/tokens/new?description=Zein+dashboard&scopes=public_repo";
   V.settings = () => {
     const c = cfg();
-    return head("ربط النشر", "تُضبط مرة واحدة على كل جهاز تستخدمينه.") + `
-    <section class="panel"><h2>مفتاح النشر</h2><p class="hint">المفتاح يسمح لهذه اللوحة بتحديث موقعك. يُحفظ في هذا المتصفح فقط، فلا تربطي اللوحة على جهاز عام.</p>
-      <div class="grid"><label class="f f--wide">المفتاح<input id="cToken" type="password" dir="ltr" autocomplete="off" value="${esc(c.token)}" placeholder="github_pat_..."><small>لا تعرفين كيف تنشئينه؟ الخطوة الأولى في <a href="#guide" data-go="guide">دليل الاستخدام</a> تشرح ذلك.</small></label></div>
-      <div class="actions"><button class="btn btn--main" type="button" id="saveCfg">حفظ واختبار الربط</button>${c.token ? `<button class="btn btn--danger" type="button" id="forget">حذف المفتاح من هذا الجهاز</button>` : ""}</div></section>
+    return head("ربط النشر وكلمة السر", "تُضبط مرة واحدة على كل جهاز تستخدمينه.") + `
+    <section class="panel"><h2>1. مفتاح النشر</h2><p class="hint">رمز سري من GitHub يسمح لهذه اللوحة بتحديث الموقع. ${TOKEN ? "المفتاح محفوظ على هذا الجهاز." : ""}</p>
+      ${TOKEN ? "" : `<ol class="steps"><li>اضغطي «إنشاء المفتاح»، وسجّلي الدخول بحساب <bdi>${esc(c.owner)}</bdi>.</li><li>في <bdi>Repository access</bdi> اختاري <bdi>Only select repositories</bdi>، ثم <bdi>${esc(c.repo)}</bdi>.</li><li>تأكدي أن <bdi>Permissions</bdi> فيها <bdi>Contents: Read and write</bdi>.</li><li>اضغطي <bdi>Generate token</bdi>، وانسخي الرمز، والصقيه هنا.</li></ol>
+      <div class="actions" style="margin:14px 0 18px"><a class="btn" href="${esc(NEW_KEY())}" target="_blank" rel="noopener">إنشاء المفتاح</a></div>`}
+      <div class="grid"><label class="f f--wide">${TOKEN ? "استبدال المفتاح" : "المفتاح"}<input id="cToken" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..."><small>لا ترسلي المفتاح لأحد. من يملكه يستطيع تغيير الموقع.</small></label></div>
+      <div class="actions"><button class="btn btn--main" type="button" id="saveCfg">حفظ واختبار الربط</button>${TOKEN ? `<button class="btn btn--danger" type="button" id="forget">حذف المفتاح من هذا الجهاز</button>` : ""}</div></section>
+    <section class="panel"><h2>2. كلمة سر اللوحة</h2><p class="hint">${LOCK ? "اللوحة محمية بكلمة سر. لتغييرها اكتبي كلمة جديدة." : "بعد تعيينها تظهر شاشة دخول لكل من يفتح رابط اللوحة."}</p>
+      ${TOKEN ? `<form id="pwForm"><input type="text" value="zein" autocomplete="username" hidden><div class="grid"><label class="f">كلمة السر الجديدة<input id="p1" type="password" dir="ltr" autocomplete="new-password" required><small>${MIN} أحرف على الأقل، ولا تستخدميها في موقع آخر.</small></label><label class="f">تأكيد كلمة السر<input id="p2" type="password" dir="ltr" autocomplete="new-password" required></label></div>
+      <div class="actions"><button class="btn btn--main" type="submit" id="savePw">${LOCK ? "تغيير كلمة السر" : "تعيين كلمة السر"}</button></div></form>` : `<p class="hint">احفظي مفتاح النشر أولاً، ثم تستطيعين تعيين كلمة السر.</p>`}</section>
+    ${group("أدير الموقع بحساب متعاون، لا بحساب زين", `<p class="hint">المفتاح السابق يُنشأ من حساب صاحبة الموقع فقط. المتعاون ينشئ مفتاحاً من نوع <bdi>classic</bdi> من حسابه مع صلاحية <bdi>public_repo</bdi>، ثم يلصقه في الخانة نفسها. هذا النوع يصل إلى كل مستودعاتك العامة، فاستخدمه على جهازك الخاص فقط.</p><div class="actions"><a class="btn" href="${esc(NEW_CLASSIC)}" target="_blank" rel="noopener">إنشاء مفتاح متعاون</a></div>`)}
     ${group("إعدادات متقدمة", `<div class="grid grid--3"><label class="f">اسم الحساب<input id="cOwner" dir="ltr" value="${esc(c.owner)}"></label><label class="f">اسم المستودع<input id="cRepo" dir="ltr" value="${esc(c.repo)}"></label><label class="f">الفرع<input id="cBranch" dir="ltr" value="${esc(c.branch)}"></label></div>
       <div class="actions"><button class="btn" type="button" id="download">تنزيل نسخة احتياطية من المحتوى</button></div>`)}`;
   };
@@ -232,11 +282,11 @@
   V.guide = () => head("دليل الاستخدام", "كل ما تحتاجينه لإدارة موقعك. القاعدة دائماً: عدّلي، عايني، ثم انشري.", `<button class="btn" type="button" id="printGuide">طباعة الدليل</button>`) + `
     <ol class="guide">
       <li><h2>اربطي اللوحة بحسابك (مرة واحدة)</h2><p>تحتاجين مفتاحاً من GitHub ليعمل زر النشر.</p><ol>
-        <li>سجّلي الدخول إلى GitHub بحسابك <bdi>zeinjoukhadar</bdi>، ثم افتحي <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء المفتاح</a>.</li>
-        <li>في <bdi>Token name</bdi> اكتبي أي اسم، مثل <bdi>website</bdi>. وفي <bdi>Expiration</bdi> اختاري مدة طويلة.</li>
+        <li>افتحي صفحة «النشر وكلمة السر» واضغطي «إنشاء المفتاح»، ثم سجّلي الدخول بحسابك.</li>
         <li>في <bdi>Repository access</bdi> اختاري <bdi>Only select repositories</bdi>، ثم مستودع الموقع.</li>
-        <li>في <bdi>Permissions</bdi> أضيفي <bdi>Contents</bdi> واجعليها <bdi>Read and write</bdi>.</li>
-        <li>اضغطي <bdi>Generate token</bdi>، وانسخي المفتاح، والصقيه في صفحة «ربط النشر».</li></ol><button class="btn" type="button" data-go="settings">فتح ربط النشر</button></li>
+        <li>تأكدي أن <bdi>Permissions</bdi> فيها <bdi>Contents: Read and write</bdi>.</li>
+        <li>اضغطي <bdi>Generate token</bdi>، وانسخي المفتاح، والصقيه في اللوحة، ثم اضغطي «حفظ واختبار الربط».</li></ol><button class="btn" type="button" data-go="settings">فتح النشر وكلمة السر</button></li>
+      <li><h2>ضعي كلمة سر للوحة</h2><p>من الصفحة نفسها اكتبي كلمة سر من 10 أحرف على الأقل. بعدها تظهر شاشة دخول لكل من يفتح رابط اللوحة. عند الانتهاء اضغطي «خروج»، وتُقفل اللوحة وحدها بعد نصف ساعة بلا استخدام.</p><p style="margin-top:8px">على جهاز جديد: ادخلي بكلمة السر، ثم الصقي مفتاح النشر مرة واحدة.</p></li>
       <li><h2>غيّري سعر تدريب أو موعده</h2><ol><li>من «التدريبات» اضغطي «تعديل» بجانب التدريب.</li><li>غيّري السعر أو التاريخ، ثم اضغطي «تم».</li></ol><button class="btn" type="button" data-go="trainings">فتح التدريبات</button></li>
       <li><h2>افتحي التسجيل أو اقفليه</h2><p>من قائمة «حالة التسجيل» بجانب كل تدريب:</p><ul>
         <li><b>التسجيل مفتوح:</b> أضيفي تاريخ البداية وعدد المقاعد المتبقية، فيظهر في «التدريبات القادمة».</li>
@@ -250,12 +300,13 @@
     <section class="panel"><h2 style="margin-bottom:14px">أسئلة سريعة</h2><dl class="qa">
       <dt>نشرت ولم يتغير الموقع؟</dt><dd>انتظري دقيقتين ثم حدّثي صفحة الموقع.</dd>
       <dt>ظهرت رسالة أن المفتاح غير صالح؟</dt><dd>انتهت مدته. أنشئي مفتاحاً جديداً كما في الخطوة الأولى.</dd>
+      <dt>نسيت كلمة السر؟</dt><dd>من شاشة الدخول اضغطي «نسيت كلمة السر»، والصقي مفتاح النشر، ثم اختاري كلمة جديدة. إذا ضاع المفتاح أيضاً، أنشئي مفتاحاً جديداً من حسابك على GitHub.</dd>
       <dt>أخطأت في تعديل؟</dt><dd>قبل النشر اضغطي «تجاهل التعديلات» لتعودي إلى آخر نسخة منشورة.</dd>
       <dt>كيف أغيّر النصوص الإنجليزية؟</dt><dd>هذه اللوحة تعدّل العربية فقط. النصوص الإنجليزية في ملف data-en.js ويعدّلها من يدير الموقع تقنياً. الأسعار والمواعيد والحالات مشتركة بين اللغتين.</dd></dl></section>`;
 
   /* ---------- navigation ---------- */
   const I = { home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', trainings: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>', consulting: '<path d="M4 5h16v11H11l-4 4v-4H4z"/>', texts: '<path d="M5 6h14M5 11h14M5 16h8"/>', proof: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.600 9z"/>', contact: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 5 8-5"/>', guide: '<path d="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/>', settings: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const TABS = [["home", "الرئيسية"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام والصور"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "ربط النشر"]];
+  const TABS = [["home", "الرئيسية"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام والصور"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "النشر وكلمة السر"]];
   let tab = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   function render(keep) {
     const y = scrollY, opened = keep ? $$("#view details").map((d) => d.open) : null;
@@ -298,7 +349,7 @@
     else if (hit("#dropOld")) { store.del(DRAFT); store.del("zjAdminDraft"); say(""); }
     else if (hit("#printGuide")) print();
     else if (hit("#saveCfg")) saveAndTest();
-    else if (hit("#forget")) { const c = store.get(CFG) || {}; delete c.token; store.set(CFG, c); render(); toast("حُذف المفتاح من هذا الجهاز"); }
+    else if (hit("#forget")) { saveToken("").then(() => { render(); toast("حُذف المفتاح من هذا الجهاز"); }); }
     else if (hit("#download")) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fileText()], { type: "text/javascript" })); a.download = "data.js"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
   });
   $("#discardBtn").addEventListener("click", () => { if (!confirm("تجاهل كل التعديلات غير المنشورة؟")) return; S = JSON.parse(base); store.del(DRAFT); render(); toast("عدتِ إلى آخر نسخة منشورة"); });
@@ -357,14 +408,36 @@
     return r.json();
   };
 
-  async function saveAndTest() {
-    const v = (id) => $(id).value.trim();
-    store.set(CFG, { owner: v("#cOwner"), repo: v("#cRepo"), branch: v("#cBranch") || "main", token: v("#cToken") });
-    if (!cfg().token) return say("الصقي المفتاح أولاً.", "bad");
-    const b = $("#saveCfg"); b.disabled = true; b.textContent = "جارٍ الاختبار…";
-    try { await readLive(api()); render(); say("تم الربط. يمكنك النشر من هذا الجهاز الآن.", "ok"); }
-    catch (s) { render(); say(why(s), "bad"); }
+  /* a real test of write access: an unattached blob changes nothing on the site */
+  async function canWrite(token) {
+    const g = api(); g.headers.Authorization = `Bearer ${token}`;
+    const r = await fetch(`${g.repo}/git/blobs`, { method: "POST", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ content: "dashboard connection test", encoding: "utf-8" }) });
+    if (!r.ok) throw r.status;
   }
+  async function putFile(path, text, message) {
+    const g = api(), url = `${g.repo}/contents/${path}`;
+    const old = await fetch(`${url}?ref=${encodeURIComponent(g.branch)}`, { headers: g.headers, cache: "no-store" });
+    if (!old.ok && old.status !== 404) throw old.status;
+    const sha = old.ok ? (await old.json()).sha : undefined;
+    const r = await fetch(url, { method: "PUT", headers: { ...g.headers, "Content-Type": "application/json" }, body: JSON.stringify({ message, content: toB64(text), branch: g.branch, sha }) });
+    if (!r.ok) throw r.status;
+  }
+  async function saveAndTest() {
+    const v = (id) => $(id).value.trim(), t = v("#cToken") || TOKEN;
+    if (!t) return say("الصقي المفتاح أولاً.", "bad");
+    store.set(CFG, { ...(store.get(CFG) || {}), owner: v("#cOwner"), repo: v("#cRepo"), branch: v("#cBranch") || "main" });
+    const b = $("#saveCfg"); b.disabled = true; b.textContent = "جارٍ الاختبار…";
+    try { await canWrite(t); await saveToken(t); render(); say(LOCK ? "تم الربط. يمكنك النشر من هذا الجهاز الآن." : "تم الربط. يمكنك النشر الآن. بقي أن تعيّني كلمة سر للوحة في الأسفل.", "ok"); }
+    catch (s) { b.disabled = false; b.textContent = "حفظ واختبار الربط"; say(why(s), "bad"); }
+  }
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "pwForm") return;
+    e.preventDefault();
+    const bad = pwProblem($("#p1").value, $("#p2").value); if (bad) return say(bad, "bad");
+    const b = $("#savePw"), had = !!LOCK; b.disabled = true; b.textContent = "جارٍ الحفظ…";
+    try { await setPassword($("#p1").value); render(); $("#logoutBtn").hidden = false; say(`${had ? "تغيّرت" : "عُيّنت"} كلمة السر. تعمل على هذا الجهاز الآن، وعلى باقي الأجهزة خلال دقيقتين تقريباً.`, "ok"); }
+    catch (s) { render(); say(why(s), "bad"); }
+  });
 
   async function publish() {
     const next = cleaned(), bad = problems(next);
@@ -387,9 +460,49 @@
 
   /* ---------- start: bring back unpublished edits ---------- */
   let pendingDraft = null;
-  const d = store.get(DRAFT), old = store.get("zjAdminDraft");
-  if (d && d.data && d.base === liveRaw) S = normalize(d.data);
-  else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
-  render();
-  if (pendingDraft && JSON.stringify(normalize(pendingDraft)) !== base) say(`لديكِ تعديلات قديمة لم تُنشر، وقد تغيّر الموقع بعدها.<br><button class="btn" type="button" id="restoreOld">استرجاعها</button> <button class="btn" type="button" id="dropOld">حذفها</button>`);
+  function boot() {
+    document.body.classList.remove("is-locked"); $("#logoutBtn").hidden = !LOCK;
+    const d = store.get(DRAFT), old = store.get("zjAdminDraft");
+    if (d && d.data && d.base === liveRaw) S = normalize(d.data);
+    else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
+    render();
+    if (pendingDraft && JSON.stringify(normalize(pendingDraft)) !== base) say(`لديكِ تعديلات قديمة لم تُنشر، وقد تغيّر الموقع بعدها.<br><button class="btn" type="button" id="restoreOld">استرجاعها</button> <button class="btn" type="button" id="dropOld">حذفها</button>`);
+  }
+
+  /* ---------- login screen ---------- */
+  const gateSay = (t, bad) => { const m = $("#gateMsg"); m.textContent = t; m.classList.toggle("bad", !!bad); };
+  function gateShow(reset) { $("#loginForm").hidden = reset; $("#resetForm").hidden = !reset; gateSay(""); $(reset ? "#rKey" : "#pw").focus(); }
+  $("#showReset").addEventListener("click", () => gateShow(true));
+  $("#showLogin").addEventListener("click", () => gateShow(false));
+  const busy = async (form, fn) => { const b = $("[type=submit]", form); b.disabled = true; gateSay("جارٍ التحقق…"); try { await fn(); } finally { b.disabled = false; } };
+  $("#loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    busy(e.target, async () => {
+      const d = await derive($("#pw").value, LOCK);
+      if (d.hash !== LOCK.hash) { gateSay("كلمة السر غير صحيحة.", true); $("#pw").select(); return; }
+      $("#pw").value = ""; await useBox(d.raw); await loadToken(); boot();
+    });
+  });
+  $("#resetForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const bad = pwProblem($("#r1").value, $("#r2").value); if (bad) return gateSay(bad, true);
+    busy(e.target, async () => {
+      const t = $("#rKey").value.trim();
+      try { await canWrite(t); TOKEN = t; await setPassword($("#r1").value); e.target.reset(); boot(); } catch (s) { TOKEN = ""; gateSay(why(s), true); }
+    });
+  });
+  function lockNow() { if (isDirty()) store.set(DRAFT, { base: liveRaw, data: S }); session.del(); leaving = true; location.reload(); }
+  $("#logoutBtn").addEventListener("click", lockNow);
+  let idle = Date.now();
+  ["pointerdown", "keydown"].forEach((n) => addEventListener(n, () => { idle = Date.now(); }, { passive: true }));
+  setInterval(() => { if (LOCK && !document.body.classList.contains("is-locked") && Date.now() - idle > 30 * 60000) lockNow(); }, 30000);
+
+  (async () => {
+    if (window.ZJ_LOCK === undefined) return gateSay("لم تُحمَّل اللوحة كاملة. حدّثي الصفحة.", true);
+    if (!LOCK) { await loadToken(); return boot(); }
+    if (!window.crypto || !crypto.subtle) return gateSay("افتحي اللوحة من رابط الموقع الذي يبدأ بـ https.", true);
+    const [at, raw] = (session.get() || "").split(":");
+    if (raw && +at === LOCK.at) { try { await useBox(un64(raw)); await loadToken(); return boot(); } catch { session.del(); } }
+    gateShow(false);
+  })();
 })();
