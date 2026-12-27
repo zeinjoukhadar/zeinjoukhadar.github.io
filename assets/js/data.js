@@ -118,7 +118,22 @@ window.SITE = {
     "بناء الهوية المهنية"
   ],
   "partners": [],
-  "testimonials": [],
+  "testimonials": [
+    {
+      "id": "r6pqqay",
+      "name": "جاسم",
+      "training": "بناء معرض الأعمال",
+      "tid": "portfolio-building",
+      "rating": 5,
+      "text": "مسمسمسزسوسو"
+    },
+    {
+      "name": "ارتمرتمنار",
+      "training": "ماببمتبات",
+      "text": "تؤامبمبات",
+      "rating": 5
+    }
+  ],
   "gallery": [
     {
       "src": "assets/gallery/negotiation-session.webp",
