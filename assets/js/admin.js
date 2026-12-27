@@ -217,7 +217,7 @@
   /* ---------- GitHub connection ---------- */
   function cfg() {
     const saved = store.get(CFG) || {}, gh = location.hostname.endsWith(".github.io");
-    return { owner: saved.owner || (gh ? location.hostname.split(".")[0] : "zeinjoukhadar"), repo: saved.repo || (gh ? BASE.split("/")[3] || location.hostname : "zeinhjoukhadar.github.io"), branch: saved.branch || "main", token: saved.token || "" };
+    return { owner: saved.owner || (gh ? location.hostname.split(".")[0] : "zeinjoukhadar"), repo: saved.repo || (gh ? BASE.split("/")[3] || location.hostname : "zeinjoukhadar.github.io"), branch: saved.branch || "main", token: saved.token || "" };
   }
   V.settings = () => {
     const c = cfg();
