@@ -187,8 +187,15 @@ body:not(.is-locked) > .gate{display:none}
 .shot img{background:var(--line)}
 @media (max-width:560px){.shot{grid-template-columns:72px minmax(0,1fr);gap:12px}.shot img{width:72px;height:90px}}
 
-/* reviews that arrive by themselves */
-.auto p{margin-bottom:6px;overflow-wrap:anywhere;white-space:pre-line}
-.auto small{display:block;color:var(--ink2);font-size:13px}
-.auto__s{color:#B77900}
-.auto.is-off p{opacity:.5}
+/* reviews waiting for a decision */
+.rev p{margin-bottom:6px;overflow-wrap:anywhere;white-space:pre-line}
+.rev small{display:block;color:var(--ink2);font-size:13px}
+.rev__s{color:#B77900}
+.rev__s i{color:#C9D2E6;font-style:normal}
+.rev__no{color:var(--red);font-size:14px}
+.rev .actions{margin-top:12px}
+.paste{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.paste summary{cursor:pointer;color:var(--blue);font-size:14.5px;font-weight:500}
+.paste .f{margin-top:12px}
+.panel--new{border-color:var(--blue);margin-bottom:16px}
+.badge{margin-inline-start:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--blue);color:#fff;font-size:12.5px;font-weight:600;line-height:22px;text-align:center}
