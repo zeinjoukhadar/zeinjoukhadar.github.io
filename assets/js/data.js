@@ -181,8 +181,11 @@ window.SITE = {
       "sessions": 3,
       "group": 20,
       "private": 75,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 6000,
+      "privateSyp": 7500
     },
     {
       "id": "freelance-platforms",
@@ -206,12 +209,15 @@ window.SITE = {
         "تجهيز أو تحسين حساب مهني وإعداد عروض مناسبة للمشاريع المستهدفة."
       ],
       "req": "مهارات أساسية باستخدام الإنترنت، مع مراعاة شروط التسجيل والأهلية لكل منصة.",
-      "hours": 6,
+      "hours": 9,
       "sessions": 3,
       "group": 25,
       "private": 90,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 6000,
+      "privateSyp": 7500,
+      "locked": false
     },
     {
       "id": "service-pricing",
@@ -269,8 +275,11 @@ window.SITE = {
       "sessions": 2,
       "group": 20,
       "private": 55,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 4000,
+      "privateSyp": 5500
     },
     {
       "id": "portfolio-building",
@@ -297,8 +306,11 @@ window.SITE = {
       "sessions": 2,
       "group": 20,
       "private": 60,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 4000,
+      "privateSyp": 5500
     },
     {
       "id": "client-acquisition",
@@ -325,8 +337,11 @@ window.SITE = {
       "sessions": 2,
       "group": 20,
       "private": 60,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 4000,
+      "privateSyp": 5500
     },
     {
       "id": "personal-branding",
@@ -353,8 +368,11 @@ window.SITE = {
       "sessions": 2,
       "group": 20,
       "private": 60,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 4000,
+      "privateSyp": 5500
     },
     {
       "id": "ai-for-freelancers",
@@ -378,12 +396,15 @@ window.SITE = {
         "بناء سير عمل يوظف أدوات الذكاء الاصطناعي في تنفيذ الخدمات والمهام المهنية."
       ],
       "req": "مهارات أساسية باستخدام الإنترنت.",
-      "hours": 6,
+      "hours": 9,
       "sessions": 3,
       "group": 25,
       "private": 90,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 6000,
+      "privateSyp": 8000,
+      "locked": false
     },
     {
       "id": "tot",
@@ -424,8 +445,11 @@ window.SITE = {
       "sessions": 10,
       "group": 100,
       "private": 300,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 14000,
+      "privateSyp": 18000,
+      "locked": false
     },
     {
       "id": "public-speaking",
@@ -449,12 +473,15 @@ window.SITE = {
         "تقديم عرض قصير باستخدام تقنيات الإلقاء والارتجال والحصول على تغذية راجعة."
       ],
       "req": "لا يتطلب خبرة سابقة.",
-      "hours": 6,
+      "hours": 9,
       "sessions": 3,
       "group": 25,
       "private": 80,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "locked": false,
+      "groupSyp": 6000,
+      "privateSyp": 7500
     },
     {
       "id": "activity-design",
@@ -481,8 +508,11 @@ window.SITE = {
       "sessions": 2,
       "group": 25,
       "private": 65,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 4500,
+      "privateSyp": 7000,
+      "locked": false
     },
     {
       "id": "admin-assistant",
@@ -512,8 +542,11 @@ window.SITE = {
       "sessions": 5,
       "group": 40,
       "private": 130,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 7000,
+      "privateSyp": 10000,
+      "locked": false
     },
     {
       "id": "professional-communication",
@@ -540,8 +573,11 @@ window.SITE = {
       "sessions": 2,
       "group": 15,
       "private": 50,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 2500,
+      "privateSyp": 4000,
+      "locked": false
     },
     {
       "id": "time-management",
@@ -568,8 +604,11 @@ window.SITE = {
       "sessions": 1,
       "group": 15,
       "private": 40,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 2500,
+      "privateSyp": 4000,
+      "locked": false
     },
     {
       "id": "cv-writing",
@@ -597,8 +636,11 @@ window.SITE = {
       "sessions": 1,
       "group": 15,
       "private": 45,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 3000,
+      "privateSyp": 4500,
+      "locked": false
     },
     {
       "id": "job-interviews",
@@ -627,8 +669,11 @@ window.SITE = {
       "sessions": 2,
       "group": 20,
       "private": 60,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 2500,
+      "privateSyp": 4000,
+      "locked": false
     },
     {
       "id": "linkedin",
@@ -655,8 +700,11 @@ window.SITE = {
       "sessions": 1,
       "group": 15,
       "private": 45,
-      "status": "soon",
-      "date": null
+      "status": "request",
+      "date": null,
+      "groupSyp": 2500,
+      "privateSyp": 4000,
+      "locked": false
     }
   ],
   "consulting": {
