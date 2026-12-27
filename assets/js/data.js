@@ -403,7 +403,7 @@ window.SITE = {
       "status": "request",
       "date": null,
       "groupSyp": 6000,
-      "privateSyp": 8000,
+      "privateSyp": 7500,
       "locked": false
     },
     {
@@ -504,14 +504,14 @@ window.SITE = {
         "تصميم مجموعة أنشطة تدريبية مرتبطة بأهداف محددة."
       ],
       "req": "معرفة أساسية بالتدريب.",
-      "hours": 4,
+      "hours": 6,
       "sessions": 2,
       "group": 25,
       "private": 65,
       "status": "request",
       "date": null,
       "groupSyp": 4500,
-      "privateSyp": 7000,
+      "privateSyp": 6000,
       "locked": false
     },
     {
