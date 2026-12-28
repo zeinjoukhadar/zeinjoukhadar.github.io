@@ -13,6 +13,45 @@
   const hasGsap = typeof window.gsap !== "undefined";
   if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
+  /* Entrances run on the graphics thread (Web Animations), so they stay smooth even while the page is busy. */
+  const OUT = "cubic-bezier(.215,.61,.355,1)";
+  function enter(els, { x = 0, y = 0, ms = 500, step = 0, delay = 0, fade = true, ease = OUT } = {}) {
+    if (reduce || !Element.prototype.animate) return;
+    [...els].forEach((el, i) => el.animate([{ transform: `translate(${typeof x === "number" ? x + "px" : x},${typeof y === "number" ? y + "px" : y})`, ...(fade ? { opacity: 0 } : {}) }, { transform: "none", ...(fade ? { opacity: 1 } : {}) }],
+      { duration: ms, delay: delay + Math.min(i, 12) * step, easing: ease, fill: "backwards" }));
+  }
+
+  /* Laying out the whole page at once blocked it for a moment on opening. On a new visit (html.lazy, set in index.html) the
+     sections below the first screen wait, and are prepared one by one when the browser is free. ready(fn) runs when all are done. */
+  const root = document.documentElement, waiters = [];
+  const ready = (fn) => (root.classList.contains("lazy") ? waiters.push(fn) : fn());
+  function settle(wait = 0) {
+    if (!root.classList.contains("lazy")) return;
+    root.classList.remove("lazy"); LATER.forEach((el) => el.style.removeProperty("content-visibility"));
+    document.dispatchEvent(new Event("zj:ready"));
+    const run = () => waiters.splice(0).forEach((fn) => fn()); wait ? setTimeout(run, wait) : run();
+  }
+  const LATER = $$("main > section:not(#top), .footer");
+  function prepare() {
+    const left = [...LATER], idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 50));
+    (function next() {
+      if (!root.classList.contains("lazy")) return;
+      const el = left.shift(); if (!el) return settle();
+      el.style.setProperty("content-visibility", "visible"); idle(next);
+    })();
+  }
+  /* A pop-up makes the browser go through the whole page behind it. The parts that are off the screen rest meanwhile
+     (they keep their exact height), and wake one by one after it closes. */
+  let calm = 0;
+  function openModal(d) {
+    if (typeof d.showModal !== "function") return d.setAttribute("open", "");
+    clearTimeout(calm); if (CSS.supports("contain-intrinsic-size", "auto 1px")) { LATER.forEach((el) => el.style.removeProperty("content-visibility")); root.classList.add("lazy"); }
+    d.showModal();
+  }
+  $$("dialog").forEach((d) => d.addEventListener("close", () => { clearTimeout(calm); calm = setTimeout(() => { if (!$$("dialog").some((x) => x.open)) prepare(); }, 350); }));
+  // a link to another part of the page needs the real heights before it scrolls there
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]:not([data-quiz]), [data-go-track], [data-book]')) settle(1500); }, true);      // what waits would interrupt the scroll
+
   // texts from data.js (editable in admin.html)
   const T = S.texts || {};
   document.querySelectorAll("[data-t]").forEach((el) => { const v = T[el.dataset.t]; if (typeof v === "string" && v.trim()) el.textContent = v; });
@@ -137,20 +176,30 @@
   }
 
   const cardsEl = $("#cards"), tableEl = $("#priceTable"), countEl = $("#resultCount");
+  /* each card is built once and used again by the filters */
+  const made = new Map();
+  function cardOf(t) {
+    let el = made.get(t.id);
+    if (!el) { const box = document.createElement("template"); box.innerHTML = cardHTML(t).trim(); el = box.content.firstElementChild; made.set(t.id, el); }
+    else if (el.dataset.price !== state.price) { const p = $("[data-price-of]", el); p.textContent = Z.fmt(t, state.price); p.nextElementSibling.textContent = state.price === "group" ? "/ مقعد" : "خاص"; }
+    el.dataset.price = state.price; el.classList.remove("rv", "in"); el.style.transitionDelay = "";
+    return el;
+  }
   function renderCatalog(animate = true) {
     const list = filtered();
     countEl.textContent = list.length ? `${list.length} من ${visible.length} تدريباً` : "";
     if (state.view === "cards") {
       cardsEl.hidden = false; tableEl.hidden = true;
-      cardsEl.innerHTML = list.length ? list.map(cardHTML).join("") :
+      if (list.length) cardsEl.replaceChildren(...list.map(cardOf));
+      else cardsEl.innerHTML =
         `<div class="empty" style="grid-column:1/-1"><div class="empty__pulse"><span></span></div><p>لا يوجد تدريب يطابق بحثك. جرّب كلمة أخرى أو اختر «الكل».</p><button class="btn btn--ghost" type="button" data-reset>عرض كل التدريبات</button></div>`;
-      if (animate && hasGsap && !reduce) gsap.from(cardsEl.children, { y: 26, opacity: 0, duration: .55, stagger: .04, ease: "power3.out", clearProps: "all" });
+      if (animate) enter(cardsEl.children, { y: 26, ms: 550, step: 40 });
     } else {
       cardsEl.hidden = true; tableEl.hidden = false;
       tableEl.innerHTML = `<table><thead><tr><th>التدريب</th><th>المسار</th><th>الساعات</th><th>جماعي للفرد</th><th>خاص</th></tr></thead><tbody>${
         list.map((t) => `<tr data-id="${t.id}" tabindex="0"><td><b>${esc(t.ar)}</b></td><td>${esc(trackById[t.track].ar)}</td><td class="n">${t.hours}</td><td class="n">${Z.fmt(t, "group")}</td><td class="n">${Z.fmt(t, "private")}${t.locked ? ` <span class="status status--locked">${LOCK}مغلق</span>` : ""}</td></tr>`).join("")
       }</tbody></table>`;
-      if (animate && hasGsap && !reduce) gsap.from($$("tbody tr", tableEl), { x: -20, opacity: 0, duration: .4, stagger: .025, ease: "power2.out", clearProps: "all" });
+      if (animate) enter($$("tbody tr", tableEl), { x: -20, ms: 400, step: 25 });
     }
   }
   renderCatalog(false);
@@ -239,7 +288,7 @@
           المتابعة بعد التدريب: عبر واتساب، وفق المدة المحددة للتدريب.</p></div>
       </div>
       <div class="sheet__cta">${groupBtn}${t.locked ? "" : `<a class="btn btn--ghost" href="#contact" data-book="training" data-training="${t.id}" data-mode="خاص">اطلب تدريباً خاصاً</a>`}</div>`;
-    if (typeof sheet.showModal === "function") sheet.showModal(); else sheet.setAttribute("open", "");
+    openModal(sheet);
   }
   $(".sheet__close").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
@@ -273,7 +322,7 @@
     fmtPanel.setAttribute("aria-labelledby", "tab-" + k);
     fmtPanel.innerHTML = `<p class="lead">${f.lead}</p><table class="cmp"><tbody>${f.rows.map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</tbody></table>
       <p style="margin-top:24px"><a class="btn btn--blue magnetic" href="${f.cta[1]}" ${f.book ? `data-book="${f.book}"` : k === "private" ? 'data-book="training" data-mode="خاص"' : ""}>${f.cta[0]}</a></p>`;
-    if (animate && hasGsap && !reduce) gsap.from(fmtPanel.querySelectorAll(".lead, tr, .btn"), { y: 14, opacity: 0, stagger: .04, duration: .45, ease: "power2.out", clearProps: "all" });
+    if (animate) enter(fmtPanel.querySelectorAll(".lead, tr, .btn"), { y: 14, ms: 450, step: 40 });
   }
   showFmt("group");
   tabs($(".formats__switch"), (btn) => showFmt(btn.dataset.fmt, true));
@@ -338,7 +387,7 @@
     $$("[data-photo-step]", pd).forEach((b) => (b.hidden = stills.length < 2));
   }
   const stepPhoto = (d) => showPhoto(stills[(stills.indexOf(pi) + d + stills.length) % stills.length]);
-  g.addEventListener("click", (e) => { const b = e.target.closest("[data-photo]"); if (b) { showPhoto(+b.dataset.photo); pd.showModal(); } });
+  g.addEventListener("click", (e) => { const b = e.target.closest("[data-photo]"); if (b) { showPhoto(+b.dataset.photo); openModal(pd); } });
   pd.addEventListener("click", (e) => {
     const st = e.target.closest("[data-photo-step]");
     if (st) stepPhoto(+st.dataset.photoStep); else if (!e.target.closest("img")) pd.close();
@@ -423,7 +472,7 @@
       <div class="quiz__nav" data-no-tr><button type="button" class="btn btn--ghost btn--sm" data-qagain>${QZ.again}</button></div>`;
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-quiz]")) { qi = 0; picks = []; quizStep(); if (typeof quiz.showModal === "function") quiz.showModal(); else quiz.setAttribute("open", ""); }
+    if (e.target.closest("[data-quiz]")) { e.preventDefault(); qi = 0; picks = []; quizStep(); openModal(quiz); }
     const pk = e.target.closest("[data-pick]");
     if (pk && quiz.contains(pk)) { picks[qi] = +pk.dataset.pick; pk.classList.add("is-on"); setTimeout(() => { qi++; qi < QZ.q.length ? quizStep() : quizResult(); }, 180); }
     if (e.target.closest("[data-qback]")) { qi = Math.max(0, qi - 1); quizStep(); }
@@ -453,7 +502,8 @@
   $("#contactLinks").innerHTML = links.map(([u, i, t, s]) => `<li><a href="${esc(u)}" ${u.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${i}<div><b>${esc(t)}</b><span>${esc(s)}</span></div></a></li>`).join("") +
     `<li><a href="#programs">${ICON.stack.replace("<svg", '<svg style="stroke:#7FAAFF;fill:none;stroke-width:1.6"')}<div><b>تصفح التدريبات</b><span>17 training programs</span></div></a></li>`;
   const fab = $("#fab");
-  fab.classList.toggle("is-hidden", scrollY < innerHeight * .7);
+  const startY = root.classList.contains("lazy") ? 0 : scrollY;      // a new visit starts at the top: asking would lay out the page too early
+  fab.classList.toggle("is-hidden", startY < innerHeight * .7);
   if (waUrl) { fab.href = waUrl; fab.target = "_blank"; fab.rel = "noopener"; fab.setAttribute("aria-label", "تواصل عبر واتساب"); }
   else if (igUrl) { fab.href = igUrl; fab.target = "_blank"; fab.rel = "noopener"; fab.classList.add("is-ig"); fab.setAttribute("aria-label", "راسلني على إنستغرام"); fab.innerHTML = ICON.ig.replace(/<rect[^>]*\/>/, ""); }
 
@@ -469,7 +519,7 @@
   const showForm = tabs(bookTabs, (btn) => {
     $$(".booking .form").forEach((f) => (f.hidden = f.id !== "form-" + btn.dataset.form));
     const f = $("#form-" + btn.dataset.form);
-    if (hasGsap && !reduce) gsap.from(f.querySelectorAll(".f, .check, .btn"), { y: 12, opacity: 0, stagger: .02, duration: .35, ease: "power2.out", clearProps: "all" });
+    enter(f.querySelectorAll(".f, .check, .btn"), { y: 12, ms: 350, step: 20 });
   });
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-book]"); if (!a) return;
@@ -554,7 +604,7 @@
     $("#sentGo").href = `https://ig.me/m/${encodeURIComponent(C.instagram)}`;
     const state = $("#sentCopied");
     copyText(text).then((ok) => { state.textContent = ok ? "تم نسخ نص الطلب." : "اضغط «نسخ الطلب» قبل فتح المحادثة."; state.classList.toggle("bad", !ok); });
-    if (typeof sent.showModal === "function") sent.showModal(); else sent.setAttribute("open", "");
+    openModal(sent);
     sent.dataset.form = form.id;
   }
   $("#sentCopy").addEventListener("click", () => copyText($("#sentText").textContent).then((ok) => {
@@ -609,7 +659,7 @@
       const u = new URL(location.href); u.hash = ""; u.searchParams.set("embed", "1");
       if (EN) u.searchParams.set("lang", "en");
       frame.src = u.toString();
-      if (typeof dev.showModal === "function") dev.showModal(); else dev.setAttribute("open", "");
+      openModal(dev);
       fit();
     };
     const close = () => { dev.close(); frame.src = "about:blank"; };
@@ -623,7 +673,7 @@
 
   /* ---------------- NAV ---------------- */
   const nav = $("#nav"), burger = $(".nav__burger"), menu = $("#menu");
-  let lastY = scrollY;
+  let lastY = startY;
   addEventListener("scroll", () => {
     const y = scrollY;
     nav.classList.toggle("is-hidden", y > lastY && y > innerHeight * .6 && menu.hidden);
@@ -633,7 +683,7 @@
   const setMenu = (open) => {
     burger.setAttribute("aria-expanded", String(open)); burger.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
     menu.hidden = !open; document.documentElement.style.overflow = open ? "hidden" : "";
-    if (open && hasGsap && !reduce) gsap.from($$("a", menu), { y: 30, opacity: 0, stagger: .05, duration: .5, ease: "power3.out" });
+    if (open) enter($$("a", menu), { y: 30, ms: 500, step: 50 });
   };
   burger.addEventListener("click", () => setMenu(menu.hidden));
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
@@ -792,12 +842,13 @@
   function heroEnter() {
     if (entered) return; entered = true;
     $$(".hero__facts [data-count]").forEach(countUp);
+    setTimeout(prepare, reduce || EMBED ? 0 : 1300);      // after the entrance below has finished
     if (!hasGsap || reduce) return;
     if (!BACK) {
-    gsap.from(".hero__title .ln > span", { yPercent: 110, duration: 1, stagger: .09, ease: "power4.out" });
-    gsap.from([".hero__role", ".hero__lead", ".hero__facts", ".hero__actions"], { y: 24, opacity: 0, duration: .8, stagger: .08, delay: .25, ease: "power3.out" });
-    gsap.from(".hero__curtain-copy", { y: 40, opacity: 0, duration: 1, delay: .3, ease: "power3.out" });
-    gsap.fromTo("#nav", { opacity: 0 }, { opacity: 1, duration: .9, delay: .2, ease: "power2.out", clearProps: "opacity,transform" });
+      enter($$(".hero__title .ln > span"), { y: "110%", ms: 1000, step: 90, fade: false, ease: "cubic-bezier(.165,.84,.44,1)" });
+      enter($$(".hero__role, .hero__lead, .hero__facts, .hero__actions"), { y: 24, ms: 800, step: 80, delay: 250 });
+      enter($$(".hero__curtain-copy"), { y: 40, ms: 1000, delay: 300 });
+      if (nav.animate) nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 200, easing: OUT, fill: "backwards" });
     }
     ZJ.introDone = true;
     if (ZJ.enter) ZJ.enter();
@@ -831,7 +882,7 @@
       .from(mg, { scale: .85, svgOrigin: "507 965", duration: .9 * sp, ease: "back.out(2)" }, 1.0 * sp)
       .to(".intro__tag span", { opacity: 1, y: 0, duration: .5 * sp, stagger: .15 * sp, ease: "power2.out", startAt: { y: 12 } }, 1.35 * sp)
       .to({}, { duration: .25 * sp })
-      .add(() => { tl.pause(); fontsReady.then(() => tl.resume()); })
+      .add(() => { tl.pause(); const w = setTimeout(() => intro.classList.add("is-waiting"), 120); fontsReady.then(() => { clearTimeout(w); intro.classList.remove("is-waiting"); tl.resume(); }); })      // the logo keeps moving while the font loads
       .to(".intro__stage", { scale: .92, opacity: 0, duration: .5, ease: "power2.in" })
       .to(".intro__half--a", { xPercent: -100, duration: 1.05, ease: "power4.inOut" }, ">-0.15")
       .to(".intro__half--b", { xPercent: 100, duration: 1.05, ease: "power4.inOut" }, "<")
@@ -881,7 +932,7 @@
   // so a reload, a jump to a link or a failed script can never leave content invisible.
   (function reveal() {
     if (reduce || !("IntersectionObserver" in window)) return;
-    const SEL = ".sec-head, .filters, .note, .consulting .lead, .manifesto__body, .marquee, .why__intro, .about__copy, .about__portrait, .corporate__copy, .steps, .formats__switch, .formats__panel, .faq__grid > div:first-child, .contact__copy, .booking, .empty, .areas, .footer__big, .footer__grid, .card, .track, .pkg, .why__list li, .qa, .insta, .values li";
+    const SEL = ".sec-head, .filters, .note, .consulting .lead, .manifesto__body, .marquee, .why__intro, .about__copy, .about__portrait, .corporate__copy, .steps, .formats__switch, .formats__panel, .faq__grid > div:first-child, .contact__copy, .booking, .empty, .areas, .footer__big, .footer__grid, .card, .track, .pkg, .why__list li, .qa, .insta, .gallery__item, .values li";
     const els = $$(SEL).filter((el) => !el.closest(".hero, dialog"));
     const done = (el) => { el.classList.remove("rv", "in"); el.style.transitionDelay = ""; };
     const show = (el, delay = 0) => {
@@ -891,7 +942,9 @@
       el.addEventListener("transitionend", end);
       setTimeout(() => done(el), 1800 + delay * 1000);
     };
-    els.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * .9) el.classList.add("rv"); });
+    const lazy = root.classList.contains("lazy"), partOf = (el) => el.closest("main > section, .footer") || el;
+    // on a new visit only the first two parts are near the screen; measuring the others would lay out the whole page
+    els.forEach((el) => { if ((lazy && !partOf(el).matches(".manifesto")) || el.getBoundingClientRect().top > innerHeight * .9) el.classList.add("rv"); });
     const io = new IntersectionObserver((entries) => {
       const coming = entries.filter((en) => en.isIntersecting).map((en) => en.target)
         .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top || x.getBoundingClientRect().left - y.getBoundingClientRect().left);
@@ -902,11 +955,17 @@
     // anything the page jumped past (a menu link) is shown straight away
     let t = 0;
     addEventListener("scroll", () => {
-      if (t) return; t = setTimeout(() => { t = 0; $$(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().bottom < 0) show(el); }); }, 150);
+      if (t) return; t = setTimeout(() => {
+        t = 0; const seen = new Map();
+        $$(".rv:not(.in)").forEach((el) => {
+          const part = partOf(el); if (!seen.has(part)) seen.set(part, part.getBoundingClientRect());
+          const r = seen.get(part); if (r.bottom < 0 || (r.top < 0 && el.getBoundingClientRect().bottom < 0)) show(el);
+        });
+      }, 150);
     }, { passive: true });
   })();
 
-  if (hasGsap && window.ScrollTrigger && !reduce) {
+  if (hasGsap && window.ScrollTrigger && !reduce) ready(() => {
     ScrollTrigger.create({ trigger: mt, start: "top 85%", end: "bottom 45%", scrub: true,
       onUpdate: (s) => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle("is-lit", i < n)); } });
 
@@ -916,11 +975,11 @@
     ScrollTrigger.create({ trigger: stepsEl, start: "top 70%", end: "bottom 55%", scrub: true,
       onUpdate: (s) => { stepsEl.style.setProperty("--p", s.progress); const n = Math.ceil(s.progress * stepsLis.length); stepsLis.forEach((li, i) => li.classList.toggle("is-on", i < n)); } });
 
-    gsap.fromTo(".footer__big", { xPercent: 5 }, { xPercent: -5, ease: "none", scrollTrigger: { trigger: ".footer", start: "top bottom", end: "bottom bottom", scrub: true } });
+    gsap.fromTo(".footer__big", { xPercent: 2 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: ".footer", start: "top bottom", end: "bottom bottom", scrub: true } });
 
     $$("#stats [data-count]").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => countUp(el) }));
-    addEventListener("load", () => ScrollTrigger.refresh());
-  } else {
+    if (document.readyState !== "complete") addEventListener("load", () => ScrollTrigger.refresh());
+  }); else {
     words.forEach((w) => w.classList.add("is-lit"));
     stepsEl.style.setProperty("--p", 1); $$("li", stepsEl).forEach((li) => li.classList.add("is-on"));
   }

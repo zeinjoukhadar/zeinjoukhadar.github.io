@@ -137,7 +137,6 @@ html:not(.js) .intro{display:none}
 .manifesto{background:#000;color:#fff;padding:clamp(60px,8vw,120px) 0;overflow:hidden}
 .marquee{overflow:hidden;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marquee__track{display:flex;width:max-content;animation:marquee 26s linear infinite;will-change:transform}
-.marquee:hover .marquee__track{animation-play-state:paused}
 .marquee__group{display:flex;align-items:center;gap:.4em;padding-inline-end:.4em;font-size:clamp(64px,12vw,200px);font-weight:800;line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
 .marquee__group .o{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.6)}
 .marquee__group .b{color:var(--blue)}
@@ -478,7 +477,7 @@ html:not(.js) .intro{display:none}
 .f > span i,.f > legend i{font-style:normal;color:var(--ink-2);font-weight:400;font-size:12px}
 .f--wide{grid-column:1/-1}
 .f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px;min-height:48px;font-size:15px;transition:border-color .2s, background .2s}
-.f textarea{resize:vertical}
+
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--blue);background:#fff}
 .f.is-bad input,.f.is-bad select,.f.is-bad textarea{border-color:#D02B2B}
 .f .err{color:#C02020;font-size:12.5px;font-weight:500}
@@ -498,8 +497,11 @@ html:not(.js) .intro{display:none}
    FOOTER
    ========================================================= */
 .footer{background:#000;color:#fff;padding:clamp(60px,8vw,100px) 0 30px;overflow:hidden}
-.footer__big{font-size:clamp(36px,8.2vw,150px);font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;text-align:center;background:linear-gradient(90deg,#fff 0%,var(--blue) 50%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:clamp(40px,6vw,80px);animation:sheen 8s linear infinite}
-@keyframes sheen{to{background-position:-200% 0}}
+.footer__big{font-size:clamp(36px,8.2vw,150px);font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;text-align:center;color:#fff;padding-bottom:.25em;margin-bottom:calc(clamp(40px,6vw,80px) - .25em)}
+.footer__shine{position:relative;isolation:isolate;overflow:hidden;background:#000}
+/* the moving colour is a layer over the white text, so the text itself is never drawn again */
+.footer__shine::after{content:"";position:absolute;inset:0 auto 0 0;width:300%;background:linear-gradient(90deg,#fff 0%,var(--blue) 50%,#fff 100%) 0 0/33.3333% 100%;mix-blend-mode:multiply;pointer-events:none;will-change:transform;animation:sheen 8s linear infinite}
+@keyframes sheen{from{transform:translateX(-66.6667%)}to{transform:translateX(0)}}
 .footer__grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:30px;align-items:start;padding-bottom:30px;border-bottom:1px solid var(--line-d)}
 .footer__grid .muted{color:var(--on-dark-2);margin-top:10px;font-size:14px;text-align:right}
 .footer__nav{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
@@ -639,7 +641,7 @@ html.js .rv.in{opacity:1;translate:0 0}
   .sheet__facts b{font-size:20px}
 
   .packages{max-width:none}
-  .footer__big{font-size:clamp(30px,10vw,70px)}
+  .footer__big{font-size:clamp(30px,8vw,70px)}
 }
 @keyframes sheetUp{from{transform:translateY(100%)}}
 
@@ -1374,3 +1376,11 @@ html.is-back body{visibility:hidden}
 .testimonials__end{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .form__msg a{color:inherit;font-weight:700}
 @media (min-width:961px){.testimonials__row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* a new visit: parts below the first screen are laid out one by one, not all at once (app.js: prepare) */
+main > section:not(#top),.footer{contain-intrinsic-size:auto 900px}
+html.lazy main > section:not(#top),html.lazy .footer{content-visibility:auto}
+/* the box grows with the text. The browser's corner handle made the first scroll to the form stop for 0.1s */
+.f textarea{resize:none;field-sizing:content;min-height:118px;max-height:340px}
+.intro.is-waiting .intro__logo{animation:breathe 1.2s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.03)}}
