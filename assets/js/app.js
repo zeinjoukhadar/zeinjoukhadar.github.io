@@ -205,7 +205,7 @@
   const sheet = $("#sheet"), sheetBody = $("#sheetBody");
   function openSheet(id) {
     const t = visible.find((x) => x.id === id); if (!t) return;
-    sheet.dataset.shown = id;
+    sheet.dataset.shown = id; window.ZJ_STATS?.hit("open." + id);
     const tr = trackById[t.track]; const st = STATUS[t.status] || STATUS.soon;
     const groupBtn = t.locked
       ? `<button class="btn btn--ghost" type="button" disabled>${LOCK}التسجيل مغلق حالياً</button>`
@@ -503,6 +503,7 @@
 
       const data = Object.fromEntries(new FormData(form).entries());
       data["نوع الطلب"] = form.dataset.kind;
+      window.ZJ_STATS?.hit("ask." + form.id.slice(5), data["التدريب"]);
       const text = `${form.dataset.kind}\n` + Object.entries(data).filter(([k, v]) => v && k !== "الموافقة" && k !== "نوع الطلب").map(([k, v]) => `${k}: ${v}`).join("\n");
       const btn = $("button[type=submit]", form); const label = btn.textContent;
 
@@ -783,7 +784,7 @@
   const intro = $("#intro");
   const finishIntro = () => {
     if (introDone) { heroEnter(); return; } introDone = true;
-    intro.remove(); document.documentElement.style.overflow = "";
+    if (intro) intro.remove(); document.documentElement.style.overflow = "";
     try { sessionStorage.setItem("zjIntro", "1"); } catch {}
     heroEnter();
   };
@@ -803,7 +804,7 @@
     document.dispatchEvent(new Event("zj:intro-done"));
   }
   async function runIntro() {
-    if (reduce || !hasGsap || EMBED || BACK) return finishIntro();
+    if (!intro || reduce || !hasGsap || EMBED || BACK) return finishIntro();      // no intro: the time limit in index.html removed it on a slow connection
     document.documentElement.style.overflow = "hidden";
     const seen = (() => { try { return sessionStorage.getItem("zjIntro"); } catch { return null; } })();
     const svg = $(".intro__logo", intro);

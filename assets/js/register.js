@@ -113,6 +113,7 @@
 
       const data = Object.fromEntries(new FormData(form).entries());
       data["نوع الطلب"] = form.dataset.kind;
+      window.ZJ_STATS?.hit("ask." + form.id.slice(5), data["التدريب"]);
       const text = `${form.dataset.kind}\n` + Object.entries(data).filter(([k, v]) => v && k !== "الموافقة" && k !== "نوع الطلب").map(([k, v]) => `${k}: ${v}`).join("\n");
       const btn = $("button[type=submit]", form); const label = btn.textContent;
 

@@ -118,30 +118,42 @@ window.SITE = {
     "بناء الهوية المهنية"
   ],
   "partners": [],
-  "testimonials": [
-    {
-      "id": "r6pqqay",
-      "name": "جاسم",
-      "training": "بناء معرض الأعمال",
-      "tid": "portfolio-building",
-      "rating": 5,
-      "text": "مسمسمسزسوسو"
-    },
-    {
-      "name": "ارتمرتمنار",
-      "training": "ماببمتبات",
-      "text": "تؤامبمبات",
-      "rating": 5
-    }
-  ],
+  "testimonials": [],
   "gallery": [
     {
       "src": "assets/gallery/negotiation-session.webp",
       "title": "جلسة عن مهارات التفاوض"
     },
     {
+      "src": "assets/gallery/group-photo-1.webp",
+      "title": "مع المتدربين بعد التدريب",
+      "wide": true
+    },
+    {
+      "src": "assets/gallery/hands-on-lab.webp",
+      "title": "تطبيق عملي على الحواسيب"
+    },
+    {
+      "src": "assets/gallery/group-photo-2.webp",
+      "title": "مع المتدربين بعد التدريب",
+      "wide": true
+    },
+    {
       "src": "assets/gallery/mostaql-session.webp",
       "title": "تدريب العمل الحر عبر منصة مستقل"
+    },
+    {
+      "src": "assets/gallery/scope-creep-session.webp",
+      "title": "جلسة عن توسّع نطاق العمل"
+    },
+    {
+      "src": "assets/gallery/group-discussion.webp",
+      "title": "نقاش ضمن مجموعات"
+    },
+    {
+      "src": "assets/gallery/group-photo-3.webp",
+      "title": "مع المتدربين بعد التدريب",
+      "wide": true
     }
   ],
   "tracks": [

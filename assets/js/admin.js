@@ -273,6 +273,7 @@
   const trOf = (r) => { const n = r.training.toLowerCase(); return S.trainings.find((t) => [t.ar, t.en].some((x) => String(x || "").trim().toLowerCase() === n)); };
   const trName = (r) => (trOf(r) || {}).ar || r.training;      // Arabic, even when it was sent from the English page
   const waitRow = (r) => `<div class="item rev"><p><b><bdi>${esc(r.name)}</bdi></b> <span class="rev__s" role="img" aria-label="${r.rating} من 5">${"★".repeat(r.rating)}<i>${"★".repeat(5 - r.rating)}</i></span><small>${esc(trName(r))}</small></p><p dir="auto">${esc(r.text)}</p>
+      ${Q.check(r.name, r.text) ? `<p class="rev__no">يبدو أن الاسم أو النص غير مفهوم. الأفضل رفض هذا الرأي.</p>` : ""}
       ${r.agreed ? "" : `<p class="rev__no">لم يوافق صاحب الرأي على نشره مع اسمه. اطلبي موافقته قبل أن تنشريه.</p>`}
       <div class="actions"><button class="btn btn--main" type="button" data-accept="${esc(r.id)}">إضافة إلى الموقع</button><button class="btn btn--danger" type="button" data-refuse="${esc(r.id)}">رفض</button></div></div>`;
   const waitList = () => waiting().map(waitRow).join("");
@@ -287,6 +288,7 @@
       if (!confirm(`رفض رأي «${r.name}»؟ لن يظهر على الموقع. تبقى رسالته في واتساب، ويمكنك لصقها مرة أخرى.`)) return;
       keepInbox(INB.filter((x) => x.id !== id)); render(true); toast("رُفض الرأي"); return;
     }
+    if (Q.check(r.name, r.text) && !confirm(`رأي «${r.name}» يبدو غير مفهوم، وسيراه كل الزوار. هل تريدين إضافته رغم ذلك؟`)) return;
     if (!r.agreed && !confirm(`لم يوافق «${r.name}» على نشر رأيه مع اسمه عند الإرسال. هل أخذتِ موافقته بعد ذلك؟`)) return;
     const alone = !isDirty(), t = trOf(r);
     S.testimonials.unshift({ id: r.id, name: r.name, training: trName(r), ...(t ? { tid: t.id } : {}), rating: r.rating, text: r.text });
@@ -319,6 +321,61 @@
       <div class="actions" style="margin:14px 0 20px"><button class="btn btn--main" type="button" data-photo="add">إضافة صور</button></div>
       ${S.gallery.map((x, i) => `<div class="item shot"><img src="${esc(x.src)}" alt=""><div><div class="grid">${field("وصف الصورة", `gallery.${i}.title`)}${field("الوصف بالإنجليزي (اختياري)", `gallery.${i}.en`, { ltr: true })}</div><div class="actions"><button class="btn" type="button" data-photo="swap" data-i="${i}">استبدال</button><button class="btn" type="button" data-shot="${i}" ${i ? "" : "disabled"}>تقديم</button><button class="btn btn--danger" type="button" data-del="shot" data-i="${i}">إزالة</button></div></div></div>`).join("") || `<p class="hint">لا توجد صور بعد.</p>`}</section>`;
   document.addEventListener("change", (e) => { const el = e.target.closest("[data-rate]"); if (el) { S.testimonials[+el.dataset.rate].rating = el.value ? +el.value : null; touched(); } });
+
+  /* ---------- statistics (counts.js) ---------- */
+  const T = window.ZJ_STATS, KEPT = "zjStats";
+  let NUM = (store.get(KEPT) || {}).num || null, numAt = 0, numBusy = false, numBad = false;
+  const visitsTxt = (n) => (n === 1 ? "زيارة واحدة" : n === 2 ? "زيارتان" : n > 2 && n < 11 ? `${n} زيارات` : `${n} زيارة`);
+  const dayName = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("ar-SY-u-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" });
+  function dayList() {      // the last 30 days, never before counting began
+    const out = [], now = Date.parse(T.day() + "T12:00:00Z");
+    for (let i = 29; i >= 0; i--) { const d = new Date(now - i * 864e5).toISOString().slice(0, 10); if (d >= T.START) out.push(d); }
+    return out;
+  }
+  /* the main numbers first, then the older days and each training. The last numbers stay on this device, so the next time the
+     page opens with them at once. A day that is over never changes and is asked for only once. */
+  async function loadStats(force) {
+    if (numBusy || (!force && numAt && Date.now() - numAt < 60000)) return;
+    numBusy = true; numBad = false; showStats();
+    try {
+      const today = T.day(), days = dayList(), old = store.get(KEPT) || {}, kept = old.days || {}, asked = {};
+      const askDay = async (d) => { asked[d] = d < today && kept[d] != null ? kept[d] : await T.read("day." + d); };
+      const [total, training, consult, corporate, whatsapp, review] = await Promise.all([...["visit", "ask.training", "ask.consult", "ask.corporate", "whatsapp", "review"].map(T.read), ...days.slice(-7).map(askDay)]);
+      const now = { ...kept, ...asked }, gap = days.findLastIndex((d) => now[d] == null);      // draw older days too, if they are known already
+      NUM = { days: days.slice(gap + 1).map((d) => [d, now[d]]), total, training, consult, corporate, whatsapp, review, opened: NUM ? NUM.opened : null, part: true }; showStats();
+      const [opened] = await Promise.all([Promise.all(S.trainings.filter((t) => !t.hidden).map(async (t) => [t.ar, await T.read("open." + t.id)])), ...days.slice(0, -7).map(askDay)]);
+      NUM = { ...NUM, days: days.map((d) => [d, asked[d]]), opened: opened.sort((x, y) => y[1] - x[1]), part: false }; numAt = Date.now();
+      store.set(KEPT, { num: NUM, days: Object.fromEntries(days.filter((d) => d < today).map((d) => [d, asked[d]])) });
+    } catch { numBad = true; }
+    numBusy = false; showStats();
+  }
+  function dayChart(days) {
+    const max = Math.max(...days.map((x) => x[1]), 1), p = 10 ** Math.floor(Math.log10(max / 2 || 1)), half = max <= 2 ? 1 : [1, 2, 5, 10].map((k) => Math.ceil(k * p)).find((k) => k * 2 >= max), top = half * 2;
+    return `<div class="chart"><div class="chart__grid" aria-hidden="true">${[top, half, 0].map((n) => `<i><span>${n}</span></i>`).join("")}</div>
+      <ul class="chart__bars">${days.map(([d, n], i) => `<li tabindex="0" aria-label="${dayName(d)}: ${visitsTxt(n)}"><b style="height:${(n / top) * 100}%"></b><span class="chart__tip${i < days.length / 3 ? " is-first" : i > (days.length * 2) / 3 ? " is-last" : ""}"><strong>${visitsTxt(n)}</strong>${dayName(d)}</span></li>`).join("")}</ul>
+      <div class="chart__x" aria-hidden="true"><span>${dayName(days[0][0])}</span><span>اليوم</span></div></div>`;
+  }
+  function statsHTML() {
+    if (!NUM) return `<section class="panel"><p class="none">${numBad ? "تعذّر تحميل الأرقام. تأكدي من الاتصال ثم اضغطي «تحديث الأرقام»." : "جارٍ تحميل الأرقام…"}</p></section>`;
+    const { days, total } = NUM, week = days.slice(-7).reduce((n, x) => n + x[1], 0), opened = NUM.opened || [], seen = opened.filter((x) => x[1]), most = seen.length ? seen[0][1] : 1;
+    const line = (l, n) => `<li><span>${l}</span><b>${n}</b></li>`;
+    return `${numBad ? `<p class="rev__no" style="margin-bottom:12px">تعذّر تحديث الأرقام الآن. هذه آخر أرقام وصلت.</p>` : ""}
+      <div class="facts"><div><b>${days[days.length - 1][1]}</b><span>زيارات اليوم</span></div><div><b>${week}</b><span>آخر 7 أيام</span></div><div><b>${total}</b><span>منذ ${dayName(T.START)}</span></div></div>
+      <section class="panel"><h2>الزيارات يومياً</h2>${days.length < 2 ? `<p class="hint">بدأ العد اليوم. يظهر الرسم هنا ابتداءً من الغد.</p>` : `<p class="hint">${NUM.part && days.length === 7 ? "آخر 7 أيام" : days.length < 30 ? "منذ بدء العد" : "آخر 30 يوماً"}. المسي أي عمود لتري رقمه.</p>${dayChart(days)}`}</section>
+      <section class="panel"><h2>أكثر التدريبات مشاهدة</h2><p class="hint">عدد من فتحوا «تفاصيل» التدريب.</p>
+        ${seen.length ? `<ol class="most">${seen.slice(0, 8).map(([t, n]) => `<li><span>${esc(t)}</span><div><i style="width:${(n / most) * 100}%"></i><b>${n}</b></div></li>`).join("")}</ol>` : `<p class="none">${NUM.opened ? "لم يفتح أحد تفاصيل تدريب بعد." : "جارٍ التحميل…"}</p>`}</section>
+      <section class="panel"><h2>ماذا فعل الزوار</h2><p class="hint">نعدّ الطلب عندما يضغط الزائر «إرسال» ويُفتح له واتساب. قد لا يكمل بعضهم الإرسال هناك.</p>
+        <ul class="did">${line("طلبات التسجيل في تدريب", NUM.training)}${line("طلبات الاستشارة", NUM.consult)}${line("طلبات المؤسسات", NUM.corporate)}${line("ضغطوا رابط واتساب", NUM.whatsapp)}${line("كتبوا رأياً", NUM.review)}</ul></section>
+      ${group("كل الأرقام في جدول", `<div class="nums"><table><thead><tr><th>اليوم</th><th>الزيارات</th></tr></thead><tbody>${[...days].reverse().map(([d, n]) => `<tr><td>${dayName(d)}</td><td>${n}</td></tr>`).join("")}</tbody></table>
+        <table><thead><tr><th>التدريب</th><th>المشاهدات</th></tr></thead><tbody>${opened.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n}</td></tr>`).join("")}</tbody></table></div>`)}`;
+  }
+  function showStats() {
+    const v = $("#stats"); if (!v) return;
+    const open = $("details", v); const was = open && open.open;
+    v.innerHTML = statsHTML(); v.classList.toggle("is-busy", numBusy && !!NUM); if (was) $("details", v).open = true;
+    const b = $("#statsNow"); b.disabled = numBusy; b.textContent = numBusy ? "جارٍ التحديث…" : "تحديث الأرقام";
+  }
+  V.stats = () => { queueMicrotask(() => { showStats(); loadStats(); }); return head("الإحصائيات", "كم زيارة تصل إلى موقعك، وما الذي يهم الزوار. لا تُحسب زياراتك من هذا الجهاز.", `<button class="btn" type="button" id="statsNow">تحديث الأرقام</button>`) + `<div id="stats" aria-live="polite">${statsHTML()}</div>`; };
 
   V.contact = () => head("التواصل والطلبات", "أين يجدك الزوار، وأين تصلك طلباتهم.") + `
     <section class="panel"><h2>حساباتك</h2><p class="hint">الحقل الفارغ لا يظهر على الموقع.</p><div class="grid">
@@ -406,7 +463,8 @@
         <li><b>التسجيل مقفل:</b> يبقى التدريب ظاهراً ولا يستقبل طلبات.</li><li><b>قريباً:</b> يستطيع الزائر تسجيل اهتمامه فقط.</li></ul>
         <p style="margin-top:8px">كلما حُجز مقعد، حدّثي «المقاعد المتبقية» بنفسك ثم انشري.</p></li>
       <li><h2>أضيفي تدريباً جديداً</h2><ol><li>من «التدريبات» اضغطي «إضافة تدريب» واملئي الاسم والسعر والنصوص.</li><li>يكون التدريب مخفياً في البداية. عندما يجهز، أزيلي علامة «إخفاء التدريب من الموقع» من «خيارات».</li></ol></li>
-      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب رأيه ويختار النجوم، فيصلك على واتساب.</li><li>انسخي الرسالة كاملة: اضغطي عليها مطولاً، ثم «نسخ».</li><li>افتحي «الآراء والأرقام والصور» والصقيها في «رأي جديد من واتساب».</li><li>اضغطي «إضافة إلى الموقع» إذا أردتِ نشره، أو «رفض» إذا لم تريديه.</li></ol><p style="margin-top:8px">إذا كانت لديكِ تعديلات أخرى غير منشورة، يبقى الرأي معها حتى تضغطي «نشر التعديلات». لحذف رأي منشور اضغطي «حذف الرأي» ثم انشري.</p><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>اطلبي تقييماً من المتدربين</h2><p>بعد كل تدريب أرسلي هذا الرابط للمتدربين:</p>${reviewLink()}<ol style="margin-top:14px"><li>يكتب المتدرب رأيه ويختار النجوم، فيصلك على واتساب.</li><li>انسخي الرسالة كاملة: اضغطي عليها مطولاً، ثم «نسخ».</li><li>افتحي «الآراء والأرقام والصور» والصقيها في «رأي جديد من واتساب».</li><li>اضغطي «إضافة إلى الموقع» إذا أردتِ نشره، أو «رفض» إذا لم تريديه.</li></ol><p style="margin-top:8px">صفحة التقييم لا تقبل الأحرف المكررة أو الأرقام أو الكلام غير المفهوم. وإن وصلك رأي كهذا، يظهر فوقه تنبيه أحمر.</p><p style="margin-top:8px">إذا كانت لديكِ تعديلات أخرى غير منشورة، يبقى الرأي معها حتى تضغطي «نشر التعديلات». لحذف رأي منشور اضغطي «حذف الرأي» ثم انشري.</p><button class="btn" type="button" data-go="proof">فتح الآراء</button></li>
+      <li><h2>تابعي زوار موقعك</h2><p>من «الإحصائيات» ترين عدد الزيارات كل يوم، وأكثر التدريبات مشاهدة، وعدد الطلبات. الأرقام تقريبية، وتتحدث كلما فتحتِ الصفحة.</p><button class="btn" type="button" data-go="stats">فتح الإحصائيات</button></li>
       <li><h2>أضيفي صوراً أو استبدليها</h2><ol><li><b>صور المعرض:</b> من «الآراء والأرقام والصور» اضغطي «إضافة صور»، واختاري صورة أو أكثر من جوالك أو جهازك، ثم اكتبي وصفاً لكل صورة.</li><li><b>للتغيير:</b> اضغطي «استبدال» بجانب الصورة، أو «تقديم» لتغيير ترتيبها، أو «إزالة».</li><li><b>صورة لتدريب محدد:</b> من «التدريبات» اضغطي «تعديل» ثم «إضافة صورة». تظهر داخل تفاصيل التدريب.</li><li>عايني ثم انشري. تُرفع الصور عند النشر فقط.</li></ol><p style="margin-top:8px">خذي موافقة الأشخاص الظاهرين قبل النشر. إزالة الصورة تخفيها عن الموقع، لكن نسخة منها تبقى في سجل GitHub العام.</p><button class="btn" type="button" data-go="proof">فتح الصور</button></li>
       <li><h2>عايني ثم انشري</h2><ol><li>اضغطي «معاينة» في الأعلى لتري الموقع بتعديلاتك على الجوال والكمبيوتر.</li><li>اضغطي «نشر التعديلات». ترينه على جهازك فوراً، ويصل إلى باقي الزوار خلال أقل من دقيقة عادةً.</li></ol><p style="margin-top:8px">تعديلاتك محفوظة على جهازك حتى لو أغلقتِ الصفحة، لكنها لا تظهر للزوار قبل النشر.</p></li>
     </ol>
@@ -419,8 +477,8 @@
       <dt>كيف أغيّر النصوص الإنجليزية؟</dt><dd>هذه اللوحة تعدّل العربية فقط. النصوص الإنجليزية في ملف data-en.js ويعدّلها من يدير الموقع تقنياً. الأسعار والمواعيد والحالات مشتركة بين اللغتين.</dd></dl></section>`;
 
   /* ---------- navigation ---------- */
-  const I = { home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', trainings: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>', consulting: '<path d="M4 5h16v11H11l-4 4v-4H4z"/>', texts: '<path d="M5 6h14M5 11h14M5 16h8"/>', proof: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.600 9z"/>', contact: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 5 8-5"/>', guide: '<path d="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/>', settings: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
-  const TABS = [["home", "الرئيسية"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام والصور"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "النشر وكلمة السر"]];
+  const I = { stats: '<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', trainings: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>', consulting: '<path d="M4 5h16v11H11l-4 4v-4H4z"/>', texts: '<path d="M5 6h14M5 11h14M5 16h8"/>', proof: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.600 9z"/>', contact: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 5 8-5"/>', guide: '<path d="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/>', settings: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>' };
+  const TABS = [["home", "الرئيسية"], ["stats", "الإحصائيات"], ["trainings", "التدريبات"], ["consulting", "الاستشارات والمؤسسات"], ["texts", "نصوص الموقع"], ["proof", "الآراء والأرقام والصور"], ["contact", "التواصل والطلبات"], null, ["guide", "دليل الاستخدام"], ["settings", "النشر وكلمة السر"]];
   let tab = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   function sideMenu() {
     const n = waiting().length;
@@ -469,6 +527,7 @@
     else if (hit("#pasteReview")) { const g = receive($("#pasteBox").value); if (g) render(true); tellReceived(g); }
     else if (hit("#restoreOld")) { S = normalize(pendingDraft); say(""); touched(); render(); toast("استرجعتِ تعديلاتك"); }
     else if (hit("#dropOld")) { store.del(DRAFT); store.del("zjAdminDraft"); say(""); }
+    else if (hit("#statsNow")) loadStats(true);
     else if (hit("#printGuide")) print();
     else if (hit("#saveCfg")) saveAndTest();
     else if (hit("#forget")) { saveToken("").then(() => { render(); toast("حُذف المفتاح من هذا الجهاز"); }); }
@@ -635,6 +694,7 @@
   let pendingDraft = null;
   function boot() {
     document.body.classList.remove("is-locked"); $("#logoutBtn").hidden = !LOCK;
+    store.set("zjMine", 1);      // this device belongs to Zein: her visits are not counted (counts.js)
     const d = store.get(DRAFT), old = store.get("zjAdminDraft");
     if (d && d.data && d.base === liveRaw) S = normalize(d.data);
     else if ((d && d.data) || (old && old.trainings)) pendingDraft = (d && d.data) || old;
