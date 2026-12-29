@@ -130,7 +130,7 @@
     "الصق النص في خانة الرسالة (ضغطة مطوّلة ثم «لصق»).": "Paste the text into the message box (long-press, then “Paste”).", "اضغط إرسال، وسنتواصل معك لتأكيد التفاصيل.": "Press send, and we'll contact you to confirm the details.",
     "فتح محادثة إنستغرام": "Open Instagram chat", "نسخ الطلب": "Copy request", "لم يُنسخ تلقائياً. حدّد النص وانسخه يدوياً.": "It wasn't copied automatically. Select the text and copy it.",
     "الصق نص الطلب في محادثة إنستغرام واضغط إرسال. سنتواصل معك لتأكيد التفاصيل.": "Paste your request into the Instagram chat and press send. We'll contact you to confirm the details.",
-    "روابط مختصرة": "Quick links", "سياسة الخصوصية والشروط والأحكام وسياسة الإلغاء والاسترداد تُنشر بعد اعتمادها.": "Privacy, terms and cancellation policies will be published once approved.",
+    "روابط مختصرة": "Quick links", "سياسة الخصوصية": "Privacy policy", "سياسة إلغاء التسجيل": "Cancellation policy", "سياسة الاسترداد": "Refund policy", "طرق الدفع": "Payment methods", "قبل التسجيل، اطّلع على": "Before you register, read the", "السياسات وطرق الدفع": "policies and payment methods",
     "شاركنا رأيك": "Share your feedback", "الآراء": "Reviews", "حضرت تدريباً مع زين؟ كن أول من يشارك رأيه هنا.": "Attended a training with Zein? Be the first to share your feedback here.", "عرض كل الآراء": "Show all reviews",
     "يصل رأيك إلى زين أولاً، وهي تختار الآراء التي تُنشر على الموقع. يمكنك طلب حذف رأيك في أي وقت.": "Your feedback goes to Zein first, and she chooses which reviews appear on the site. You can ask for yours to be removed at any time.", "مجالاً": "areas",
     "التسجيل مع زين جوخه دار": "Register with Zein Joukhadar",

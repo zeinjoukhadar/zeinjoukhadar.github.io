@@ -507,7 +507,11 @@ html:not(.js) .intro{display:none}
 .footer__nav{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
 .footer__nav a{text-decoration:none;color:var(--on-dark-2);padding:8px 0;transition:color .2s}
 .footer__nav a:hover{color:#fff}
-.footer__legal{color:var(--on-dark-2)}
+.footer__legal{color:var(--on-dark-2);display:grid;gap:2px;margin-top:0!important}
+.footer__legal a{color:inherit;text-decoration:none;padding:8px 0;transition:color .2s}
+.footer__legal a:hover{color:#fff}
+.form__pol{margin:0;font-size:13.5px;color:var(--ink-2)}
+.form__pol a{color:var(--blue);font-weight:600}
 .footer__base{padding-top:22px;font-size:13px;color:var(--on-dark-2)}
 
 /* ---------- floating contact button ---------- */
