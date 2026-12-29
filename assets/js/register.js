@@ -25,8 +25,10 @@
 
   /* selects */
   const trainingSelect = $("[data-trainings]");
+  // closed: locked by Zein, or fully booked (the same rule as on the main page)
+  const full = (t) => t.status === "full" || (t.status === "open" && t.seatsLeft != null && t.seatsLeft !== "" && +t.seatsLeft <= 0);
   trainingSelect.innerHTML = `<option value="">اختر التدريب</option>` + (S.tracks || []).map((t) =>
-    `<optgroup label="${esc(t.ar)}">${visible.filter((x) => x.track === t.id).map((x) => `<option value="${esc(x.ar)}" data-id="${x.id}"${x.locked ? " disabled" : ""}>${esc(x.ar)}${x.locked ? " — التسجيل مغلق" : ""}</option>`).join("")}</optgroup>`).join("");
+    `<optgroup label="${esc(t.ar)}">${visible.filter((x) => x.track === t.id).map((x) => `<option value="${esc(x.ar)}" data-id="${x.id}"${x.locked || full(x) ? " disabled" : ""}>${esc(x.ar)}${x.locked ? " — التسجيل مغلق" : full(x) ? " — اكتمل العدد" : ""}</option>`).join("")}</optgroup>`).join("");
   $("[data-areas]").innerHTML = `<option value="">اختر المجال</option>` + ((S.consulting || {}).areas || []).map((a) => `<option>${esc(a)}</option>`).join("");
   $("[data-packages]").innerHTML = `<option value="">اختر الباقة</option>` + ((S.consulting || {}).packages || []).map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.sub)} (${window.ZJP.fmt(p, "price")})</option>`).join("");
   $("[data-corp]").innerHTML = `<option value="">اختر المجال</option>` + ((S.corporate || {}).areas || []).map((a) => `<option>${esc(a)}</option>`).join("");

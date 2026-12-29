@@ -20,7 +20,7 @@
   const labelButtons = () => document.querySelectorAll("[data-lang]").forEach((b) => {
     b.textContent = EN ? "عربي" : "EN";
     b.setAttribute("lang", EN ? "ar" : "en");
-    b.setAttribute("aria-label", EN ? "التبديل إلى العربية" : "Switch to English");
+    b.setAttribute("aria-label", EN ? "عربي: التبديل إلى العربية" : "EN: Switch to English");
   });
   if (document.readyState !== "loading") labelButtons(); else document.addEventListener("DOMContentLoaded", labelButtons);
 

@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- The dashboard holds the publishing key: it may only load from the site itself and talk to GitHub and
+     the visit counter. 'unsafe-eval' is needed: the dashboard and fresh.js read the published data.js with new Function -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>لوحة التحكم | Zein Joukhadar</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=block" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css?v=20261231d">
-<link rel="stylesheet" href="assets/css/select.css?v=20261231d">
+<link rel="preload" href="assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/admin.css?v=20270101a">
+<link rel="stylesheet" href="assets/css/select.css?v=20270101a">
 </head>
 <body class="is-locked">
 <section class="gate" id="gate" aria-labelledby="gateTitle">
@@ -70,12 +73,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
 <script>document.write('<script src="assets/js/admin-lock.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="assets/js/fresh.js?v=20261231d"></script>
-<script src="assets/js/select.js?v=20261231d"></script>
-<script src="assets/js/price.js?v=20261231d"></script>
-<script src="assets/js/photo-store.js?v=20261231d"></script>
-<script src="assets/js/review-message.js?v=20261231d"></script>
-<script src="assets/js/counts.js?v=20261231d"></script>
-<script src="assets/js/admin.js?v=20261231d"></script>
+<script src="assets/js/fresh.js?v=20270101a"></script>
+<script src="assets/js/select.js?v=20270101a"></script>
+<script src="assets/js/price.js?v=20270101a"></script>
+<script src="assets/js/photo-store.js?v=20270101a"></script>
+<script src="assets/js/review-message.js?v=20270101a"></script>
+<script src="assets/js/counts.js?v=20270101a"></script>
+<script src="assets/js/admin.js?v=20270101a"></script>
 </body>
 </html>
