@@ -114,8 +114,9 @@
   const group = (title, body, open) => `<details class="panel" ${open ? "open" : ""}><summary>${title}</summary><div>${body}</div></details>`;
   const V = {};
 
-  /* the page where trainees write their review */
-  const REVIEW = BASE + "review/";
+  /* the page where trainees write their review. Until the site is launched it is a separate copy at another address,
+     so the link does not lead to the site. After the launch: BASE + "review/" */
+  const REVIEW = "https://wissamdawalibi586-source.github.io/zein-review/";
   const reviewText = () => `مرحباً، شكراً لحضورك التدريب معي. يسعدني أن تشاركني رأيك من هذا الرابط، ولن يأخذ أكثر من دقيقة:\n${REVIEW}`;
   const reviewLink = () => `<div class="link link--one"><code>${esc(REVIEW)}</code></div>
     <div class="actions"><button class="btn btn--main" type="button" data-copy="${esc(REVIEW)}">نسخ رابط التقييم</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(reviewText())}" target="_blank" rel="noopener">إرساله على واتساب</a><a class="btn" href="${esc(REVIEW)}" target="_blank" rel="noopener">فتح الصفحة</a></div>`;
