@@ -828,7 +828,7 @@ window.SITE = {
       "private": 0,
       "status": "request",
       "date": null,
-      "hidden": true,
+      "hidden": false,
       "groupSyp": 4000,
       "privateSyp": 6000,
       "locked": false,
