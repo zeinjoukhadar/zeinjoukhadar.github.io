@@ -118,7 +118,66 @@ window.SITE = {
     "بناء الهوية المهنية"
   ],
   "partners": [],
-  "testimonials": [],
+  "testimonials": [
+    {
+      "id": "relkarn",
+      "name": "Ali",
+      "training": "تدريب لمؤسسة",
+      "rating": 4,
+      "text": "إضافة كم من المعلومات الجديدة إلى رصيد معلوماتي \nوساعدني في الدخول لسوق العمل"
+    },
+    {
+      "id": "rvrpnol",
+      "name": "رولاحسن الكوسه",
+      "training": "التسويق الذاتي والبراند الشخصي",
+      "tid": "personal-branding",
+      "rating": 5,
+      "text": "رائع ممتاز ومتميز"
+    },
+    {
+      "id": "rb71ob3",
+      "name": "ندى نعمه",
+      "training": "احتراف منصات العمل الحر",
+      "tid": "freelance-platforms",
+      "rating": 5,
+      "text": "كتير حبيت التدريب كانت الأجواء تفاعليه وكانت الجلسه  عمليه اكتر من نظرية \nما حسيت بملل ابدا رغم اني عندي فكرة منيحة عن الموضوع وحضرانه تدريب كامل بهالخصوص من قبل وعندي حسابات بس كتير كان جو الجلسه حلو وممتع وكتير حبيت طريقة وقوة عرضك للفكرة كل التوفيق كوتش زين 🤍✨"
+    },
+    {
+      "id": "r17wbhw",
+      "name": "شركة شاي استكان",
+      "training": "تدريب لمؤسسة",
+      "rating": 4,
+      "text": "رائع جدا ومفيد للعمل التجاري."
+    },
+    {
+      "id": "r18r4jl9",
+      "name": "Ibrahim Alkadro",
+      "training": "العمل الحر من الصفر",
+      "tid": "freelancing-from-scratch",
+      "rating": 5,
+      "text": "كان التدريب مفيد كتير خلاني اعرف شلون ابدا من الصفر وشلون بحول مهاراتي لمصدر دخل مستقل وكتير شغلات أساسية بالعمل الحر بس الأهم أول خطوة"
+    },
+    {
+      "id": "ro4nuyp",
+      "name": "اليس",
+      "training": "تدريب لمؤسسة",
+      "rating": 4,
+      "text": "يعني بصراحة استفدت من جلسة مهارات العرض والالقاء بانو تشجعت اشارك بأنشطة جماعية كتير بالجامعة .. ومن ناحية مهارات التواصل كمان قدرت اعرف نقاط الضعف عندي وحاولت اطورها بالشكل يلي بقدر عليه .. واكيد الشكر لجهودك ووقتك معنا أولا وأخيرا"
+    },
+    {
+      "id": "r1bmetp9",
+      "name": "حبيب خبازة",
+      "training": "تدريب مدربين",
+      "rating": 5,
+      "text": "I had a great experience attending Zein’s Training of Trainers (TOT) program. Her professional approach, practical activities, and engaging training style made the experience truly valuable. I highly recommend her training programs to anyone looking to develop their skills and grow professionally"
+    },
+    {
+      "name": "حبيب خبازة",
+      "training": "تدريب مدربين",
+      "text": "I had a great experience attending Zein’s Training of Trainers (TOT) program. Her professional approach, practical activities, and engaging training style made the experience truly valuable. I highly recommend her training programs to anyone looking to develop their skills and grow professionally",
+      "rating": 5
+    }
+  ],
   "gallery": [
     {
       "src": "assets/gallery/negotiation-session.webp",
@@ -732,6 +791,48 @@ window.SITE = {
       "groupSyp": 2500,
       "privateSyp": 4000,
       "locked": false
+    },
+    {
+      "id": "training-my9zutqu",
+      "track": "admin",
+      "ar": "مناظرة",
+      "en": "Debate",
+      "about": "تطوير مهارات التفكير النقدي، وبناء الحجج المنطقية، والإقناع، والتعبير عن الأفكار بثقة ووضوح. يتعرف المتدربون على قواعد المناظرة وأساليب تفنيد الحجج وإدارة الحوار واحترام الآراء المختلفة، من خلال أنشطة تفاعلية ومناظرات تطبيقية تعزز مهارات التواصل والتحدث أمام الجمهور.",
+      "audience": "- طلاب الجامعات والخريجون.\n- الشباب الراغبون بتطوير مهارات الحوار والإقناع.\n- المدربون والمعلمون.\n- العاملون في المجالات الإدارية والمهنية.\n- الراغبون بتطوير مهارات التحدث أمام الجمهور.",
+      "topics": [
+        "- مفهوم المناظرة وأهميتها وأنواعها.",
+        "- قواعد المناظرة وأدوار المشاركين.",
+        "- التفكير النقدي وتحليل المعلومات.",
+        "- بناء الحجج المنطقية وتدعيمها بالأدلة.",
+        "- كشف المغالطات المنطقية.",
+        "- تفنيد الحجج والرد على الاعتراضات.",
+        "- مهارات الإقناع والتأثير.",
+        "- لغة الجسد ونبرة الصوت.",
+        "- إدارة الوقت أثناء المناظرة.",
+        "- تطبيقات عملية ومناظرات تفاعلية."
+      ],
+      "outcomes": [
+        "- بناء حجج منطقية ومتماسكة.",
+        "- تحليل وجهات النظر المختلفة بموضوعية.",
+        "- اكتشاف نقاط الضعف في الحجج المقابلة.",
+        "- التعبير عن الأفكار بثقة ووضوح.",
+        "- الرد على الاعتراضات بطريقة احترافية.",
+        "- إدارة الحوار والاختلاف باحترام.",
+        "- توظيف مهارات الإقناع في الحياة المهنية والشخصية.",
+        "- المشاركة في مناظرة متكاملة وفق قواعدها الأساسية"
+      ],
+      "req": "- لا يشترط وجود خبرة سابقة في المناظرات.\n- الاستعداد للمشاركة في الأنشطة الجماعية.\n- الانفتاح على الآراء ووجهات النظر المختلفة.\n- الالتزام بالحضور والمشاركة في التطبيقات العملية.",
+      "hours": 20,
+      "sessions": 5,
+      "group": 0,
+      "private": 0,
+      "status": "request",
+      "date": null,
+      "hidden": true,
+      "groupSyp": 4000,
+      "privateSyp": 6000,
+      "locked": false,
+      "featured": true
     }
   ],
   "consulting": {
