@@ -121,7 +121,7 @@ window.SITE = {
   "testimonials": [
     {
       "id": "relkarn",
-      "name": "Ali",
+      "name": "علي كعدة",
       "training": "تدريب لمؤسسة",
       "rating": 4,
       "text": "إضافة كم من المعلومات الجديدة إلى رصيد معلوماتي \nوساعدني في الدخول لسوق العمل"
@@ -140,7 +140,7 @@ window.SITE = {
       "training": "احتراف منصات العمل الحر",
       "tid": "freelance-platforms",
       "rating": 5,
-      "text": "كتير حبيت التدريب كانت الأجواء تفاعليه وكانت الجلسه  عمليه اكتر من نظرية \nما حسيت بملل ابدا رغم اني عندي فكرة منيحة عن الموضوع وحضرانه تدريب كامل بهالخصوص من قبل وعندي حسابات بس كتير كان جو الجلسه حلو وممتع وكتير حبيت طريقة وقوة عرضك للفكرة كل التوفيق كوتش زين 🤍✨"
+      "text": "كتير حبيت التدريب كانت الأجواء تفاعليه وكانت الجلسه  عمليه اكتر من نظرية \nما حسيت بملل ابدا رغم اني عندي فكرة منيحة عن الموضوع وحضرانه تدريب كامل بهالخصوص من قبل وعندي حسابات بس كتير كان جو الجلسه حلو وممتع وكتير حبيت طريقة وقوة عرضك للفكرة كل التوفيق كوتش زين "
     },
     {
       "id": "r17wbhw",
@@ -170,12 +170,6 @@ window.SITE = {
       "training": "تدريب مدربين",
       "rating": 5,
       "text": "I had a great experience attending Zein’s Training of Trainers (TOT) program. Her professional approach, practical activities, and engaging training style made the experience truly valuable. I highly recommend her training programs to anyone looking to develop their skills and grow professionally"
-    },
-    {
-      "name": "حبيب خبازة",
-      "training": "تدريب مدربين",
-      "text": "I had a great experience attending Zein’s Training of Trainers (TOT) program. Her professional approach, practical activities, and engaging training style made the experience truly valuable. I highly recommend her training programs to anyone looking to develop their skills and grow professionally",
-      "rating": 5
     }
   ],
   "gallery": [
