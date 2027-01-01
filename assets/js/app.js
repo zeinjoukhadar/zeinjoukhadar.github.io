@@ -1,7 +1,7 @@
 /* Zein Joukhadar — rendering + interactions */
 (() => {
   "use strict";
-  // ?embed=1: the page is shown inside the phone preview frame
+  // ?embed=1: the page is shown inside the dashboard's preview frame
   const EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) document.documentElement.classList.add("is-embed");
   const S = window.SITE;
@@ -331,7 +331,7 @@
   const stats = S.stats.filter((s) => s.value != null);
   if (stats.length) {
     const st = $("#stats"); st.hidden = false;
-    st.innerHTML = stats.map((s) => `<div><b dir="ltr" data-count="${s.value}" data-prefix="${esc(s.prefix || "")}" data-suffix="${esc(s.suffix || "")}">${esc(s.prefix || "")}${s.value}${esc(s.suffix || "")}</b><span>${esc(s.label)}</span></div>`).join("");
+    st.innerHTML = stats.map((s) => `<div><b dir="ltr" data-count="${esc(s.value)}" data-prefix="${esc(s.prefix || "")}" data-suffix="${esc(s.suffix || "")}">${esc(s.prefix || "")}${esc(s.value)}${esc(s.suffix || "")}</b><span>${esc(s.label)}</span></div>`).join("");
   }
   if (S.partners.length) {
     const p = $("#partners"); p.hidden = false;
@@ -346,12 +346,12 @@
   /* ---------------- CONSULTING ---------------- */
   $("#packages").innerHTML = S.consulting.packages.map((p) => `
     <article class="pkg${p.featured ? " pkg--featured" : ""}" data-spot>
-      <h3 class="pkg__name">${p.id}</h3>
+      <h3 class="pkg__name">${esc(p.id)}</h3>
       <p class="pkg__sub">${esc(p.sub)}</p>
       <p class="pkg__price">${Z.fmt(p, "price")}</p>
       <span class="pkg__sessions">${esc(p.sessions)}</span>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
-      <a class="btn" href="#contact" data-book="consult" data-package="${p.id}">اطلب استشارة</a>
+      <a class="btn" href="#contact" data-book="consult" data-package="${esc(p.id)}">اطلب استشارة</a>
     </article>`).join("");
   $("#consultAreas").innerHTML = S.consulting.areas.map((a) => `<li>${esc(a)}</li>`).join("");
   $(".areas__n").textContent = `${S.consulting.areas.length} مجالاً`;
@@ -374,7 +374,7 @@
   g.innerHTML = photos.map((x, i) => (x.type === "video"
       ? `<figure class="gallery__item${x.wide ? " is-wide" : ""}"><video src="${esc(x.src)}" muted loop playsinline controls preload="metadata" aria-label="${esc(x.title || "")}"></video></figure>`
       : `<button type="button" class="gallery__item${x.wide ? " is-wide" : ""}" data-photo="${i}"><img src="${esc(x.src)}" alt="${esc(x.title || "")}" loading="lazy" decoding="async"></button>`)).join("") +
-    (igUrl ? `<a class="insta${photos.length ? " insta--tile" : ""}" href="${igUrl}" target="_blank" rel="noopener">
+    (igUrl ? `<a class="insta${photos.length ? " insta--tile" : ""}" href="${esc(igUrl)}" target="_blank" rel="noopener">
       <div class="insta__copy"><span class="insta__ig">${ICON.ig}</span><b>${photos.length ? "تابع على إنستغرام" : "لحظات من الجلسات، والأنشطة، والتطبيقات العملية"}</b>
       <p>أشارك يوميات التدريبات والمحتوى المهني على إنستغرام.</p>
       <span class="insta__handle">@${esc(S.contact.instagram)}</span></div>
@@ -512,7 +512,7 @@
   trainingSelect.innerHTML = `<option value="">اختر التدريب</option>` + S.tracks.map((t) =>
     `<optgroup label="${esc(t.ar)}">${visible.filter((x) => x.track === t.id).map((x) => `<option value="${esc(x.ar)}" data-id="${x.id}"${x.locked || isFull(x) ? " disabled" : ""}>${esc(x.ar)}${x.locked ? " — التسجيل مغلق" : isFull(x) ? " — اكتمل العدد" : ""}</option>`).join("")}</optgroup>`).join("");
   $("[data-areas]").innerHTML = `<option value="">اختر المجال</option>` + S.consulting.areas.map((a) => `<option>${esc(a)}</option>`).join("");
-  $("[data-packages]").innerHTML = `<option value="">اختر الباقة</option>` + S.consulting.packages.map((p) => `<option value="${p.id}">${p.id} — ${esc(p.sub)} (${Z.fmt(p, "price")})</option>`).join("");
+  $("[data-packages]").innerHTML = `<option value="">اختر الباقة</option>` + S.consulting.packages.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.sub)} (${Z.fmt(p, "price")})</option>`).join("");
   $("[data-corp]").innerHTML = `<option value="">اختر المجال</option>` + S.corporate.areas.map((a) => `<option>${esc(a)}</option>`).join("");
 
   const bookTabs = $(".booking__tabs");
@@ -638,37 +638,6 @@
       if (e.key === prev) { e.preventDefault(); select(btns[(i - 1 + btns.length) % btns.length], true); }
     });
     return select;
-  }
-
-  /* ---------------- PHONE PREVIEW (desktop only) ---------------- */
-  const dev = $("#devPrev");
-  if (dev && !EMBED) {
-    const frame = $("#devFrame"), stage = $(".dev__stage", dev);
-    const SIZES = { phone: [390, 844], small: [360, 640], tablet: [820, 1180] };
-    let cur = "phone";
-    const fit = () => {
-      const [w, hgt] = SIZES[cur];
-      const pad = cur === "tablet" ? 28 : 24;
-      const k = Math.min(1, (stage.clientHeight - 20) / (hgt + pad), (stage.clientWidth - 20) / (w + pad));
-      const shell = $(".dev__shell", dev);
-      shell.style.setProperty("--w", w + "px"); shell.style.setProperty("--h", hgt + "px"); shell.style.setProperty("--k", k);
-      shell.dataset.kind = cur;
-      $$("[data-dev]", dev).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dev === cur)));
-    };
-    const open = () => {
-      const u = new URL(location.href); u.hash = ""; u.searchParams.set("embed", "1");
-      if (EN) u.searchParams.set("lang", "en");
-      frame.src = u.toString();
-      openModal(dev);
-      fit();
-    };
-    const close = () => { dev.close(); frame.src = "about:blank"; };
-    $$("[data-phone-preview]").forEach((b) => b.addEventListener("click", open));
-    $$("[data-dev]", dev).forEach((b) => b.addEventListener("click", () => { cur = b.dataset.dev; fit(); }));
-    $("[data-dev-close]", dev).addEventListener("click", close);
-    dev.addEventListener("click", (e) => { if (e.target === dev || e.target === stage) close(); });
-    dev.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
-    addEventListener("resize", () => { if (dev.open) fit(); });
   }
 
   /* ---------------- NAV ---------------- */

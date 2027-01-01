@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- only the site itself and the visit counter: nothing else can be loaded, and nothing typed here can be sent elsewhere by a script -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* a tab opened from the review link stays on the review page, even when "review" is deleted from the address */
 try{if(sessionStorage.getItem('zjOnlyReview')&&!location.search&&!location.hash)location.replace('review/');else if(!/[?&](embed|preview)=1/.test(location.search))sessionStorage.setItem('zjFromSite','1');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,8 +28,8 @@ try{if(sessionStorage.getItem('zjOnlyReview')&&!location.search&&!location.hash)
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="preload" href="assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=20270101a">
-<link rel="stylesheet" href="assets/css/select.css?v=20270101a">
+<link rel="stylesheet" href="assets/css/style.css?v=20270101b">
+<link rel="stylesheet" href="assets/css/select.css?v=20270101b">
 <script>/* language: ?lang=en or the visitor's last choice */(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}var l=q;if(!l){try{l=localStorage.getItem('zjLang')}catch(e){}}if(q){try{localStorage.setItem('zjLang',q)}catch(e){}}l=l==='en'?'en':'ar';window.ZJ_LANG=l;var k=document.createElement('link');k.rel='canonical';k.href='https://zeinjoukhadar.github.io/'+(l==='en'?'?lang=en':'');document.head.appendChild(k);if(l==='en'){var d=document.documentElement;d.lang='en';d.dir='ltr';d.classList.add('is-en');}})();</script>
 <script>document.documentElement.classList.add('js');
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
@@ -66,7 +69,6 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
     <a href="#testimonials">الآراء</a>
     <a href="#faq">الأسئلة</a>
   </nav>
-  <button class="nav__phone" type="button" data-phone-preview title="شاهد الموقع على الجوال" aria-label="شاهد الموقع على الجوال"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <a class="nav__lang" href="?lang=en" data-lang>EN</a>
   <a class="btn btn--sm btn--blue nav__cta" href="#contact" data-book="training">احجز مقعدك</a>
   <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="فتح القائمة"><span></span><span></span></button>
@@ -488,19 +490,6 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
   <button type="button" class="photo__b photo__next" data-photo-step="1" aria-label="الصورة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 </dialog>
 
-<!-- How the site looks on a phone -->
-<dialog class="dev" id="devPrev" aria-label="معاينة الموقع على الجوال">
-  <div class="dev__bar">
-    <div class="dev__sizes" role="group" aria-label="حجم الشاشة">
-      <button type="button" data-dev="phone" aria-pressed="true">جوال</button>
-      <button type="button" data-dev="small" aria-pressed="false">جوال صغير</button>
-      <button type="button" data-dev="tablet" aria-pressed="false">تابلت</button>
-    </div>
-    <button type="button" class="dev__x" data-dev-close aria-label="إغلاق">×</button>
-  </div>
-  <div class="dev__stage"><div class="dev__shell"><div class="dev__screen"><iframe id="devFrame" title="معاينة الموقع على الجوال"></iframe></div></div></div>
-</dialog>
-
 <!-- Which training suits me? -->
 <dialog class="quiz" id="quiz" aria-labelledby="quiz-title">
   <div class="quiz__inner">
@@ -520,15 +509,15 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>/* always load the newest prices and texts */document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="assets/js/fresh.js?v=20270101a"></script>
+<script src="assets/js/fresh.js?v=20270101b"></script>
 <script>/* admin preview: show unpublished edits from admin.html */try{if(/[?&]preview=1/.test(location.search)){var d=localStorage.getItem('zjDraft');if(d)window.SITE=JSON.parse(d);}}catch(e){}</script>
-<script src="assets/js/logo-data.js?v=20270101a"></script>
-<script src="assets/js/data-en.js?v=20270101a"></script>
-<script src="assets/js/i18n.js?v=20270101a"></script>
-<script src="assets/js/price.js?v=20270101a"></script>
-<script src="assets/js/select.js?v=20270101a"></script>
-<script src="assets/js/counts.js?v=20270101a"></script>
-<script src="assets/js/app.js?v=20270101a"></script>
+<script src="assets/js/logo-data.js?v=20270101b"></script>
+<script src="assets/js/data-en.js?v=20270101b"></script>
+<script src="assets/js/i18n.js?v=20270101b"></script>
+<script src="assets/js/price.js?v=20270101b"></script>
+<script src="assets/js/select.js?v=20270101b"></script>
+<script src="assets/js/counts.js?v=20270101b"></script>
+<script src="assets/js/app.js?v=20270101b"></script>
 <script type="module">
 /* 3D extruded logo mark for the hero curtain (Three.js) */
 /* Only the parts of Three.js used here, in one small file (made from dev/vendor/three-logo.entry.js). It is downloaded quietly

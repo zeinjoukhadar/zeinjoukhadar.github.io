@@ -1133,35 +1133,9 @@ html.is-en body{letter-spacing:0}
 @media (min-width:1500px){.hero__text{max-width:720px}}
 html.is-en .hero__role{align-self:flex-start}
 
-/* =========================================================
-   PHONE PREVIEW
-   ========================================================= */
-.nav__phone{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
-.nav__phone:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
-.nav__phone svg{width:22px;height:22px}
-.nav__links ~ .nav__phone{margin-inline-start:8px}
-@media (max-width:960px){.nav__phone{display:none}}
 /* narrow computer windows: the links stay on one line */
 .nav__links a,.nav__cta{white-space:nowrap}
 @media (min-width:961px) and (max-width:1060px){.nav{gap:14px}.nav__links{gap:0}.nav__links a{padding:10px 11px}}
-html.is-embed .nav__phone{display:none}
-.dev{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:rgba(2,10,36,.86);color:#fff}
-.dev::backdrop{background:transparent}
-.dev[open]{display:flex;flex-direction:column;animation:sheetIn .3s var(--ease)}
-.dev__bar{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 20px;position:relative}
-.dev__sizes{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:rgba(255,255,255,.1)}
-.dev__sizes button{border:0;background:transparent;color:rgba(255,255,255,.8);min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px}
-.dev__sizes button[aria-pressed="true"]{background:#fff;color:var(--navy)}
-.dev__x{position:absolute;inset-inline-end:20px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
-.dev__x:hover{background:rgba(255,255,255,.24)}
-.dev__stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-.dev__shell{--w:390px;--h:844px;--k:1;width:calc((var(--w) + 24px) * var(--k));height:calc((var(--h) + 24px) * var(--k))}
-.dev__screen{width:calc(var(--w) + 24px);height:calc(var(--h) + 24px);padding:12px;border-radius:54px;background:#0B0F1C;box-shadow:0 40px 100px -20px rgba(0,0,0,.7),inset 0 0 0 2px #2B3550;transform:scale(var(--k));transform-origin:top left;position:relative}
-html[dir="rtl"] .dev__screen{transform-origin:top right}
-.dev__shell[data-kind="tablet"] .dev__screen{border-radius:36px}
-.dev__screen iframe{width:var(--w);height:var(--h);border:0;border-radius:42px;background:#000;display:block}
-.dev__shell[data-kind="tablet"] iframe{border-radius:24px}
-.dev__shell:not([data-kind="tablet"]) .dev__screen::after{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#0B0F1C}
 
 /* =========================================================
    PHONES, second pass: compact cards and sections
@@ -1253,10 +1227,6 @@ html[dir="rtl"] .dev__screen{transform-origin:top right}
 /* preview frame: status strip above the page, no scrollbar inside */
 html.is-embed{scrollbar-width:none}
 html.is-embed::-webkit-scrollbar{display:none}
-.dev{background:rgba(2,10,36,.95)}
-.dev__shell:not([data-kind="tablet"]) .dev__screen{padding-top:46px;height:calc(var(--h) + 24px)}
-.dev__shell:not([data-kind="tablet"]) .dev__screen::after{top:12px}
-.dev__shell:not([data-kind="tablet"]) iframe{height:calc(var(--h) - 34px);border-radius:14px 14px 42px 42px}
 @media (max-width:960px) and (orientation:portrait){
   .hero,.hero__frame{min-height:0!important}
 }
