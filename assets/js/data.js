@@ -25,7 +25,7 @@ window.SITE = {
           ]
         ],
         "primary": [
-          "تصفح التدريبات",
+          "اختر تدريبك",
           "#programs"
         ],
         "secondary": [
@@ -60,7 +60,7 @@ window.SITE = {
           "#consulting"
         ],
         "secondary": [
-          "اطلب تدريباً لمؤسستك",
+          "اطلب عرضاً تدريبياً",
           "#corporate"
         ]
       }
