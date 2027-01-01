@@ -28,8 +28,8 @@ try{if(sessionStorage.getItem('zjOnlyReview')&&!location.search&&!location.hash)
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="preload" href="assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=20270101b">
-<link rel="stylesheet" href="assets/css/select.css?v=20270101b">
+<link rel="stylesheet" href="assets/css/style.css?v=20270101c">
+<link rel="stylesheet" href="assets/css/select.css?v=20270101c">
 <script>/* language: ?lang=en or the visitor's last choice */(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}var l=q;if(!l){try{l=localStorage.getItem('zjLang')}catch(e){}}if(q){try{localStorage.setItem('zjLang',q)}catch(e){}}l=l==='en'?'en':'ar';window.ZJ_LANG=l;var k=document.createElement('link');k.rel='canonical';k.href='https://zeinjoukhadar.github.io/'+(l==='en'?'?lang=en':'');document.head.appendChild(k);if(l==='en'){var d=document.documentElement;d.lang='en';d.dir='ltr';d.classList.add('is-en');}})();</script>
 <script>document.documentElement.classList.add('js');
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
@@ -62,10 +62,10 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
     <img src="assets/logo/logo-horizontal.svg" alt="Zein Joukhadar" width="148" height="46">
   </a>
   <nav class="nav__links" aria-label="القائمة الرئيسية">
+    <a href="#about">من أنا</a>
     <a href="#programs">التدريبات</a>
     <a href="#consulting">الاستشارات</a>
     <a href="#corporate">المؤسسات</a>
-    <a href="#about">من أنا</a>
     <a href="#testimonials">الآراء</a>
     <a href="#faq">الأسئلة</a>
   </nav>
@@ -75,11 +75,11 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
 </header>
 <div class="menu" id="menu" hidden>
   <nav aria-label="قائمة الجوال">
+    <a href="#about">من أنا</a>
     <a href="#programs">التدريبات</a>
     <a href="#upcoming">التدريبات القادمة</a>
     <a href="#consulting">الاستشارات</a>
     <a href="#corporate">تدريبات المؤسسات</a>
-    <a href="#about">من أنا</a>
     <a href="#testimonials">آراء المتدربين</a>
     <a href="#faq">الأسئلة الشائعة</a>
     <a href="#contact">التواصل</a>
@@ -118,6 +118,39 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
       </div>
     </div>
     <p class="hero__hint" aria-hidden="true"><span class="hero__hint-dot"></span> حرّك المؤشر للتبديل</p>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="wrap about__grid">
+    <div class="about__portrait">
+      <img src="assets/img/zein.webp" srcset="assets/img/zein-640.webp 640w, assets/img/zein.webp 1200w" sizes="(max-width:960px) 92vw, 40vw" width="1200" height="1500" alt="زين جوخه دار" loading="lazy" decoding="async">
+    </div>
+    <div class="about__copy">
+      <h2 id="about-h" class="h2">من أنا</h2>
+      <p class="about__name">زين جوخه دار <span dir="ltr">Professional Trainer &amp; Freelance Consultant</span></p>
+      <p data-t="aboutBio1">مدربة ومستشارة متخصصة في مهارات العمل الحر، وتطوير المهارات المهنية، وإعداد المدربين، والمهارات الإدارية والتأهيل لسوق العمل.</p>
+      <p data-t="aboutBio2">أعمل على مساعدة الشباب في اكتشاف مهاراتهم وتطويرها وتحويلها إلى فرص مهنية، من خلال برامج تدريبية تفاعلية تجمع بين المعرفة والتطبيق العملي والمتابعة بعد التدريب.</p>
+      <blockquote class="about__quote" data-t="aboutQuote">أؤمن بأن التدريب الحقيقي لا يقتصر على تقديم المعلومات، وإنما يعتمد على قدرة المتدرب على تطبيق ما تعلمه والاستفادة منه في حياته المهنية.</blockquote>
+      <div class="about__vm">
+        <div><h3>رؤيتي <span dir="ltr">Vision</span></h3><p data-t="vision">المساهمة في بناء جيل من الشباب يمتلك المهارات والثقة والقدرة على المنافسة في سوق العمل.</p></div>
+        <div><h3>رسالتي <span dir="ltr">Mission</span></h3><p data-t="mission">تقديم تجارب تدريبية واستشارية عملية تساعد الأفراد والمؤسسات على تطوير مهاراتهم وتحقيق أهدافهم المهنية.</p></div>
+      </div>
+      <h3 class="about__values-h">قيم العمل <span dir="ltr">Core Values</span></h3>
+      <ul class="values">
+        <li>الاحترافية</li><li>التعلم المستمر</li><li>التطبيق العملي</li><li>التفاعل والمشاركة</li><li>الالتزام</li><li>التطوير المستدام</li>
+      </ul>
+      <div id="expertise" hidden>
+        <h3 class="about__values-h">المجالات التدريبية <span dir="ltr">Training Fields</span></h3>
+        <ul class="expertise"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap stats" id="stats" hidden></div>
+  <div class="wrap partners" id="partners" hidden>
+    <h3>جهات تعاونت معها</h3>
+    <div class="partners__row"></div>
   </div>
 </section>
 
@@ -250,39 +283,6 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
       <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12h32v20H22l-8 7v-7H8z"/><path d="M16 22h16"/></svg><div><b>التغذية الراجعة</b><p>تطوير الأداء من خلال الملاحظات والتقييم.</p></div></li>
       <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h20M10 32h28"/><circle cx="34" cy="16" r="4"/><circle cx="18" cy="32" r="4"/></svg><div><b>المرونة</b><p>اختيار بين التدريب الخاص والجماعي.</p></div></li>
     </ul>
-  </div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-<section class="about" id="about" aria-labelledby="about-h">
-  <div class="wrap about__grid">
-    <div class="about__portrait">
-      <img src="assets/img/zein.webp" srcset="assets/img/zein-640.webp 640w, assets/img/zein.webp 1200w" sizes="(max-width:960px) 92vw, 40vw" width="1200" height="1500" alt="زين جوخه دار" loading="lazy" decoding="async">
-    </div>
-    <div class="about__copy">
-      <h2 id="about-h" class="h2">من أنا</h2>
-      <p class="about__name">زين جوخه دار <span dir="ltr">Professional Trainer &amp; Freelance Consultant</span></p>
-      <p data-t="aboutBio1">مدربة ومستشارة متخصصة في مهارات العمل الحر، وتطوير المهارات المهنية، وإعداد المدربين، والمهارات الإدارية والتأهيل لسوق العمل.</p>
-      <p data-t="aboutBio2">أعمل على مساعدة الشباب في اكتشاف مهاراتهم وتطويرها وتحويلها إلى فرص مهنية، من خلال برامج تدريبية تفاعلية تجمع بين المعرفة والتطبيق العملي والمتابعة بعد التدريب.</p>
-      <blockquote class="about__quote" data-t="aboutQuote">أؤمن بأن التدريب الحقيقي لا يقتصر على تقديم المعلومات، وإنما يعتمد على قدرة المتدرب على تطبيق ما تعلمه والاستفادة منه في حياته المهنية.</blockquote>
-      <div class="about__vm">
-        <div><h3>رؤيتي <span dir="ltr">Vision</span></h3><p data-t="vision">المساهمة في بناء جيل من الشباب يمتلك المهارات والثقة والقدرة على المنافسة في سوق العمل.</p></div>
-        <div><h3>رسالتي <span dir="ltr">Mission</span></h3><p data-t="mission">تقديم تجارب تدريبية واستشارية عملية تساعد الأفراد والمؤسسات على تطوير مهاراتهم وتحقيق أهدافهم المهنية.</p></div>
-      </div>
-      <h3 class="about__values-h">قيم العمل <span dir="ltr">Core Values</span></h3>
-      <ul class="values">
-        <li>الاحترافية</li><li>التعلم المستمر</li><li>التطبيق العملي</li><li>التفاعل والمشاركة</li><li>الالتزام</li><li>التطوير المستدام</li>
-      </ul>
-      <div id="expertise" hidden>
-        <h3 class="about__values-h">المجالات التدريبية <span dir="ltr">Training Fields</span></h3>
-        <ul class="expertise"></ul>
-      </div>
-    </div>
-  </div>
-  <div class="wrap stats" id="stats" hidden></div>
-  <div class="wrap partners" id="partners" hidden>
-    <h3>جهات تعاونت معها</h3>
-    <div class="partners__row"></div>
   </div>
 </section>
 
@@ -509,15 +509,15 @@ setTimeout(function(){var i=document.getElementById('intro');if(i){i.remove();do
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>/* always load the newest prices and texts */document.write('<script src="assets/js/data.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now()) + '"><\/script>');</script>
-<script src="assets/js/fresh.js?v=20270101b"></script>
+<script src="assets/js/fresh.js?v=20270101c"></script>
 <script>/* admin preview: show unpublished edits from admin.html */try{if(/[?&]preview=1/.test(location.search)){var d=localStorage.getItem('zjDraft');if(d)window.SITE=JSON.parse(d);}}catch(e){}</script>
-<script src="assets/js/logo-data.js?v=20270101b"></script>
-<script src="assets/js/data-en.js?v=20270101b"></script>
-<script src="assets/js/i18n.js?v=20270101b"></script>
-<script src="assets/js/price.js?v=20270101b"></script>
-<script src="assets/js/select.js?v=20270101b"></script>
-<script src="assets/js/counts.js?v=20270101b"></script>
-<script src="assets/js/app.js?v=20270101b"></script>
+<script src="assets/js/logo-data.js?v=20270101c"></script>
+<script src="assets/js/data-en.js?v=20270101c"></script>
+<script src="assets/js/i18n.js?v=20270101c"></script>
+<script src="assets/js/price.js?v=20270101c"></script>
+<script src="assets/js/select.js?v=20270101c"></script>
+<script src="assets/js/counts.js?v=20270101c"></script>
+<script src="assets/js/app.js?v=20270101c"></script>
 <script type="module">
 /* 3D extruded logo mark for the hero curtain (Three.js) */
 /* Only the parts of Three.js used here, in one small file (made from dev/vendor/three-logo.entry.js). It is downloaded quietly

@@ -913,7 +913,7 @@
     };
     const lazy = root.classList.contains("lazy"), partOf = (el) => el.closest("main > section, .footer") || el;
     // on a new visit only the first two parts are near the screen; measuring the others would lay out the whole page
-    els.forEach((el) => { if ((lazy && !partOf(el).matches(".manifesto")) || el.getBoundingClientRect().top > innerHeight * .9) el.classList.add("rv"); });
+    els.forEach((el) => { if ((lazy && !partOf(el).matches(".about")) || el.getBoundingClientRect().top > innerHeight * .9) el.classList.add("rv"); });
     const io = new IntersectionObserver((entries) => {
       const coming = entries.filter((en) => en.isIntersecting).map((en) => en.target)
         .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top || x.getBoundingClientRect().left - y.getBoundingClientRect().left);
